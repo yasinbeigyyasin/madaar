@@ -1,0 +1,28 @@
+# user uploads (runtime data, never commit)
+uploads/**
+!uploads/.htaccess
+!uploads/.gitkeep
+
+# local/dev
+.env
+.env.*
+config/local.php
+
+# misc
+*.bak
+*.bak2
+*.fix
+*.pre_fanum
+*.log
+.DS_Store
+Thumbs.db
+/tmp/
+
+# local render/screenshot harness (not part of the app)
+.devtools/
+
+# render harness artifacts (never commit generated pages/shots)
+harness/out/
+harness/shots/
+harness/__pycache__/
+harness/node_modules/

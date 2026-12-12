@@ -1,0 +1,27 @@
+{
+    "date": "2026-12-10T18:49:35+01:00",
+    "new": [],
+    "changed": [
+        "admin/dashboard.php",
+        "admin/guide.php",
+        "admin/online_sessions.php",
+        "admin/settings.php",
+        "api/online_p2p.php",
+        "api/online_room.php",
+        "assets/css/app.css",
+        "includes/auth.php",
+        "includes/icons.php",
+        "includes/online_sessions.php",
+        "includes/panel_layout.php",
+        "includes/planner_settings.php",
+        "online_room.php",
+        "student/dashboard.php",
+        "student/guide.php",
+        "student/meetings.php",
+        "student/online_sessions.php",
+        "student/reports.php",
+        "test_online.php",
+        "test_simple_room.php"
+    ],
+    "commit": ""
+}

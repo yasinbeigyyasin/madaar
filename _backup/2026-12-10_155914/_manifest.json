@@ -1,0 +1,11 @@
+{
+    "date": "2026-12-10T15:59:14+01:00",
+    "new": [
+        "DEPLOY.md"
+    ],
+    "changed": [
+        ".gitignore",
+        "README.md"
+    ],
+    "commit": ""
+}
