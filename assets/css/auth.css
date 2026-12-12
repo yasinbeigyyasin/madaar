@@ -1,0 +1,418 @@
+/* ==========================================================================
+   مَدار — صفحات ورود و ثبت‌نام
+   چیدمان دو ستونه: فرم در راست، تصویرسازی در چپ (در موبایل فقط فرم).
+   ========================================================================== */
+
+.auth-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  /* صفحه RTL است؛ ستون اول (فرم) سمت راست می‌نشیند و ستون دوم (تصویر) سمت چپ */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  background: var(--bg);
+}
+
+/* ---------- ستون فرم ---------- */
+.auth-pane {
+  display: flex;
+  flex-direction: column;
+  padding: 22px clamp(18px, 4vw, 56px) 32px;
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.auth-pane-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: clamp(24px, 5vh, 52px);
+}
+
+.auth-back {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: var(--text-3);
+  background: var(--surface-1);
+  border: 1px solid var(--border-soft);
+  transition: color .16s var(--ease), border-color .16s var(--ease), transform .16s var(--ease);
+}
+.auth-back:hover { color: var(--gold-light); border-color: var(--gold); transform: translateX(2px); }
+.auth-brand { display: inline-flex; }
+
+.auth-form-wrap {
+  width: 100%;
+  max-width: 400px;
+  margin: auto;
+  animation: fadeUp .45s var(--ease);
+}
+.auth-form-wrap.wide { max-width: 470px; }
+
+.auth-title { margin-bottom: 24px; }
+.auth-title h1 {
+  font-size: clamp(1.55rem, 3.4vw, 2rem);
+  font-weight: 900;
+  color: var(--text-1);
+  line-height: 1.35;
+  margin-bottom: 6px;
+}
+.auth-title p { font-size: .93rem; color: var(--text-3); line-height: 1.7; }
+
+/* ---------- هشدارها ---------- */
+.auth-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  border-radius: 13px;
+  font-size: .87rem;
+  line-height: 1.6;
+  background: rgba(217,116,116,.12);
+  border: 1px solid rgba(217,116,116,.35);
+  color: #ffb4b4;
+  animation: fadeUp .25s var(--ease);
+}
+.auth-alert.good {
+  background: rgba(107,136,114,.14);
+  border-color: rgba(107,136,114,.4);
+  color: var(--sage-light);
+}
+.auth-alert svg { flex-shrink: 0; margin-top: 2px; }
+
+/* ---------- فیلدها ---------- */
+.auth-form { display: flex; flex-direction: column; gap: 16px; }
+
+.af { display: flex; flex-direction: column; gap: 7px; }
+.af > label {
+  font-size: .85rem;
+  font-weight: 700;
+  color: var(--text-2);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.af-opt {
+  font-size: .72rem;
+  font-weight: 500;
+  color: var(--text-faint);
+  background: var(--surface-2);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.af-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  /* فیلد کاملاً هم‌رنگ سطح است؛ هیچ کادر سفید یا outline مرورگر نمی‌گیرد */
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  transition: border-color .16s var(--ease), box-shadow .16s var(--ease), background .16s var(--ease);
+}
+.af-box:focus-within {
+  border-color: var(--gold);
+  background: var(--surface-2);
+  box-shadow: 0 0 0 3px var(--gold-glass);
+}
+.af-ico {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  flex-shrink: 0;
+  color: var(--text-faint);
+  transition: color .16s var(--ease);
+}
+.af-box:focus-within .af-ico { color: var(--gold-light); }
+
+.af-input {
+  flex: 1;
+  min-width: 0;
+  height: 50px;
+  /* outline و appearance مرورگر خاموش؛ کادر یکپارچه با رنگ سطح */
+  background: transparent;
+  background-image: none;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  -webkit-appearance: none;
+  appearance: none;
+  color: var(--text-1);
+  font: inherit;
+  font-size: .95rem;
+  padding: 0 0 0 14px;
+  border-radius: 0;
+  caret-color: var(--gold);
+}
+.af-input:focus,
+.af-input:focus-visible {
+  outline: 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+/* اتوفیل مرورگر با رنگ فیلد هماهنگ شود، نه زرد/سفید */
+.af-input:-webkit-autofill,
+.af-input:-webkit-autofill:hover,
+.af-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text-1);
+  -webkit-box-shadow: 0 0 0 1000px var(--surface-2) inset;
+  transition: background-color 9999s ease-out 0s;
+  caret-color: var(--gold);
+}
+/* فلش‌های عددی مرورگر حذف */
+.af-input[type="number"]::-webkit-inner-spin-button,
+.af-input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.af-input::placeholder { color: var(--text-faint); opacity: .8; }
+
+/* فیلدهای لاتین: متن از سمت راست فیلد شروع می‌شود ولی ارقام چپ‌به‌راست خوانده می‌شوند */
+.af-input[dir="ltr"] {
+  text-align: right;
+  direction: ltr;
+  unicode-bidi: plaintext;
+}
+.af-input[dir="ltr"]::placeholder { text-align: right; }
+
+.af-select {
+  appearance: none;
+  cursor: pointer;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 15px;
+}
+.af-select option { background: var(--surface-2); color: var(--text-1); }
+
+.af-eye {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  color: var(--text-faint);
+  border-radius: 10px;
+  flex-shrink: 0;
+  transition: color .16s var(--ease);
+}
+.af-eye:hover { color: var(--text-2); }
+.af-eye .eye-off { display: none; }
+.af-eye.on .eye-on { display: none; }
+.af-eye.on .eye-off { display: block; }
+
+/* علامت درستی/خطا در انتهای فیلد */
+.af-mark { width: 30px; display: grid; place-items: center; flex-shrink: 0; }
+.af-mark svg { display: none; }
+.af[data-state="ok"]  .af-mark svg.i-ok  { display: block; color: var(--sage-light); }
+.af[data-state="bad"] .af-mark svg.i-bad { display: block; color: #ff9a9a; }
+
+.af[data-state="ok"]  .af-box { border-color: rgba(107,136,114,.55); }
+.af[data-state="bad"] .af-box { border-color: rgba(217,116,116,.55); }
+
+/* راهنمای زیر فیلد — تا وقتی لازم نشده دیده نمی‌شود */
+.af-hint {
+  display: none;
+  font-size: .79rem;
+  line-height: 1.6;
+  color: var(--text-3);
+  padding-right: 2px;
+}
+.af-hint.show { display: block; animation: hintIn .18s var(--ease); }
+.af[data-state="bad"] .af-hint { color: #ff9a9a; }
+.af[data-state="ok"]  .af-hint { color: var(--sage-light); }
+
+@keyframes hintIn { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+
+/* ---------- سنجهٔ قدرت گذرواژه ---------- */
+.af-meter { display: flex; gap: 5px; margin-top: 2px; }
+.af-meter span {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  transition: background .2s var(--ease);
+}
+.af-meter[data-level="1"] span:nth-child(-n+1) { background: #d97474; }
+.af-meter[data-level="2"] span:nth-child(-n+2) { background: #d9b25f; }
+.af-meter[data-level="3"] span:nth-child(-n+3) { background: #9db87a; }
+.af-meter[data-level="4"] span:nth-child(-n+4) { background: #6b8872; }
+
+/* ---------- ردیف و دکمه ---------- */
+.af-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; column-gap: 18px; }
+
+.auth-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.auth-check {
+  display: inline-flex;
+  margin-inline-start: 2px;
+  align-items: center;
+  gap: 9px;
+  font-size: .87rem;
+  color: var(--text-2);
+  cursor: pointer;
+  user-select: none;
+}
+.auth-check input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 20px; height: 20px;
+  margin: 0;
+  flex-shrink: 0;
+  cursor: pointer;
+  border-radius: 6px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+  position: relative;
+  transition: border-color .16s var(--ease), background .16s var(--ease);
+}
+.auth-check input:hover { border-color: var(--gold); }
+.auth-check input:checked {
+  background: var(--gold);
+  border-color: var(--gold);
+}
+.auth-check input:checked::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: no-repeat center / 12px 12px
+    url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23241d12' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6L9 17l-5-5'/%3E%3C/svg%3E");
+}
+.auth-check input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.auth-muted { color: var(--text-faint); }
+
+.auth-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--grad-gold);
+  color: #241d12;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(203,172,128,.22);
+  transition: transform .16s var(--ease), box-shadow .16s var(--ease), filter .16s var(--ease);
+}
+.auth-submit:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(203,172,128,.3); }
+.auth-submit:active { transform: translateY(0) scale(.995); }
+.auth-submit:disabled { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
+.auth-submit svg { transition: transform .16s var(--ease); }
+.auth-submit:hover svg { transform: translateX(-3px); }
+
+.auth-note {
+  font-size: .78rem;
+  color: var(--text-faint);
+  text-align: center;
+  line-height: 1.7;
+  margin-top: -2px;
+}
+
+.auth-switch {
+  margin-top: 26px;
+  text-align: center;
+  font-size: .89rem;
+  color: var(--text-3);
+}
+.auth-switch a { color: var(--gold-light); font-weight: 800; text-decoration: none; }
+.auth-switch a:hover { text-decoration: underline; }
+
+/* ---------- ستون تصویری ---------- */
+.auth-art {
+  grid-column: 1;
+  grid-row: 1;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(28px, 5vw, 64px);
+  background:
+    radial-gradient(120% 80% at 80% 0%, rgba(203,172,128,.18), transparent 60%),
+    linear-gradient(150deg, #14201a 0%, #0d1512 55%, #131a15 100%);
+  border-left: 1px solid var(--border-soft);
+}
+.auth-art::after {
+  content: '';
+  position: absolute;
+  inset: auto -10% -30% 20%;
+  height: 60%;
+  background: radial-gradient(closest-side, rgba(107,136,114,.22), transparent);
+  pointer-events: none;
+}
+.auth-art-inner { position: relative; z-index: 1; max-width: 420px; margin: auto; text-align: center; }
+.auth-art-list { align-items: center; }
+.auth-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: .4px;
+  color: var(--gold-light);
+  background: var(--gold-glass);
+  border: 1px solid rgba(203,172,128,.28);
+  border-radius: 999px;
+  padding: 5px 12px;
+  margin-bottom: 18px;
+}
+.auth-art h2 {
+  font-size: clamp(1.7rem, 3.6vw, 2.5rem);
+  line-height: 1.4;
+  font-weight: 900;
+  color: #f1ece3;
+  margin-bottom: 14px;
+}
+.auth-art h2 em { font-style: normal; color: var(--gold); }
+.auth-art p { font-size: .95rem; line-height: 1.9; color: #a9b3ab; margin-bottom: 22px; }
+.auth-art-list { display: flex; flex-direction: column; gap: 10px; }
+.auth-art-list span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: .88rem;
+  color: #cdd4cd;
+}
+.auth-art-list svg { color: var(--sage-light); flex-shrink: 0; }
+
+/* ---------- موبایل ---------- */
+@media (max-width: 900px) {
+  .auth-shell { grid-template-columns: 1fr; }
+  .auth-art { display: none; }
+  .auth-pane { padding: 18px 20px 36px; justify-content: flex-start; }
+  .auth-pane-head { margin-bottom: 26px; }
+  .auth-form-wrap, .auth-form-wrap.wide { max-width: 100%; }
+  .af-row { grid-template-columns: 1fr; }
+  .auth-title h1 { font-size: 1.5rem; }
+  /* روی موبایل فونت ۱۶px تا iOS زوم نکند */
+  .af-input { font-size: 16px; height: 52px; }
+}
+
+@media (max-width: 380px) {
+  .auth-row { flex-direction: column; align-items: flex-start; }
+}
+
+/* حرکت کمتر برای کاربرانی که ترجیح می‌دهند */
+@media (prefers-reduced-motion: reduce) {
+  .auth-form-wrap, .auth-alert, .af-hint.show { animation: none; }
+  .auth-submit, .auth-back, .auth-submit svg { transition: none; }
+}
