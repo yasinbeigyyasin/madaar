@@ -331,6 +331,11 @@ if ($run) {
             [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
         );
 
+        // ۱.۵) نشانهٔ مهاجرت را پاک کن تا بررسی‌های ساختار یک بار دیگر اجرا شوند.
+        // بدون این، نصب مجدد ستون تازه نمی‌سازد چون فکر می‌کند قبلاً انجام شده.
+        require_once __DIR__ . '/includes/migrations.php';
+        madar_migrations_reset();
+
         // ۲) همگام‌سازی ساختار جداول و ستون‌ها
         synchronize_database_schema($pdo, $messages);
 

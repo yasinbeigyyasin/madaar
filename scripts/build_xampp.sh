@@ -91,6 +91,10 @@ cp "$ROOT/BUILD_XAMPP.md" "$APP/راهنمای-نصب.txt" 2>/dev/null || cp "$R
 rm -f "$APP/BUILD_XAMPP.md"
 # پوشه‌های آپلود خالی ولی موجود
 mkdir -p "$APP/uploads/exams" "$APP/uploads/messages"
+# پوشهٔ storage برای فایل نشانهٔ مهاجرت — باید قابل نوشتن باشد
+mkdir -p "$APP/storage"
+[ -f "$APP/storage/.htaccess" ] || echo "Require all denied" > "$APP/storage/.htaccess"
+[ -f "$APP/storage/.gitkeep" ] || touch "$APP/storage/.gitkeep"
 [ -f "$APP/uploads/.htaccess" ] || echo "Require all denied" > "$APP/uploads/.htaccess"
 # فایل‌های null/خالی ناخواسته
 find "$APP" -type f -size 0 -name '*.php' -delete 2>/dev/null || true
