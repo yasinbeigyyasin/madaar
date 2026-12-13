@@ -95,7 +95,13 @@ echo   2. Press Start on MySQL
 echo   3. WAIT 30 SECONDS without opening any web page
 echo.
 echo   If it stays green for 30s, it is fixed.
-echo   Then open http://localhost/preflight.php
+REM work out the web path from where this script lives
+set "APPDIR=%~dp0"
+set "APPDIR=%APPDIR:~0,-1%"
+for %%R in ("%APPDIR%") do set "APPNAME=%%~nxR"
+set "WEBPATH="
+if /I not "%APPNAME%"=="htdocs" set "WEBPATH=%APPNAME%/"
+echo   Then open http://localhost/!WEBPATH!preflight.php
 echo.
 echo   If it still dies, the cause was never my.ini - send me the
 echo   20 log lines printed above and I will go further.

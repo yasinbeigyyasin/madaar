@@ -46,6 +46,30 @@ foreach ($optional as $ext => $why) {
     if (!$ok) $warns++;
 }
 
+// --- ۲.۲) مسیر نصب: آیا آدرس درست است؟ ---
+// بیشترین سردرگمی این است که کاربر فایل‌ها را در htdocs\madar می‌ریزد و
+// بعد http://localhost/install.php را باز می‌کند و 404 می‌گیرد.
+$docRoot  = isset($_SERVER['DOCUMENT_ROOT']) ? str_replace('\\', '/', (string)$_SERVER['DOCUMENT_ROOT']) : '';
+$appRoot  = str_replace('\\', '/', dirname(__DIR__));
+$inSubdir = ($docRoot !== '' && str_starts_with($appRoot, rtrim($docRoot, '/')));
+$relPath  = $inSubdir ? trim(substr($appRoot, strlen(rtrim($docRoot, '/'))), '/') : '';
+if ($inSubdir) {
+    add($rows, 'Install path', 'ok',
+        "htdocs" . ($relPath !== '' ? "/{$relPath}" : '') . "  ←  آدرس درست: "
+        . ($relPath !== '' ? "http://localhost/{$relPath}/install.php" : 'http://localhost/install.php'));
+    if ($relPath !== '') {
+        add($rows, 'URL hint', 'warn',
+            "فایل‌ها در زیرپوشه‌اند، پس  http://localhost/install.php  کار نمی‌کند (۴۰۴). "
+            . "از  http://localhost/{$relPath}/install.php  استفاده کن.");
+        $warns++;
+    }
+} else {
+    add($rows, 'Install path', 'warn',
+        "پوشهٔ اپ بیرون از htdocs است ← وِب‌سرور آن را سرو نمی‌کند. "
+        . "کل پوشه را به C:/xampp/htdocs ببر.");
+    $warns++;
+}
+
 // --- ۲.۵) پورت MySQL — علت رایج «MySQL shutdown unexpectedly» ---
 $cfgPort = defined('DB_PORT') ? (int)DB_PORT : 3306;
 $portOpen = @fsockopen('127.0.0.1', $cfgPort, $e1, $e2, 0.4) !== false;

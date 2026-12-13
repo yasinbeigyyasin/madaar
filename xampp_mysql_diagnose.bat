@@ -11,6 +11,20 @@ echo ============================================================
 echo.
 
 set "XAMPP=C:\xampp"
+
+REM The app may live in htdocs\madar, htdocs\ itself, or anywhere else.
+REM Work it out from where this script is running instead of guessing.
+set "APPDIR=%~dp0"
+set "APPDIR=%APPDIR:~0,-1%"
+set "WEBPATH="
+for %%R in ("%APPDIR%") do set "APPNAME=%%~nxR"
+if /I "%APPNAME%"=="htdocs" (
+    set "WEBPATH="
+) else (
+    set "WEBPATH=%APPNAME%/"
+)
+if not defined APPNAME set "WEBPATH="
+
 set "LOG=%XAMPP%\mysql\data\mysql_error.log"
 set "DATA=%XAMPP%\mysql\data"
 
@@ -91,7 +105,7 @@ echo      1. Stop MySQL
 echo      2. Rename  %DATA%  to  data_old
 echo      3. Make a new folder  %DATA%
 echo      4. Copy everything from  %XAMPP%\mysql\backup\  into it
-echo      5. Start MySQL, then open http://localhost/install.php
+echo      5. Start MySQL, then open  http://localhost/!WEBPATH!install.php
 echo.
 goto :ports
 
@@ -192,11 +206,11 @@ echo        - Never touch ibdata1
 echo        - Start MySQL again
 echo.
 )
-echo   2. Then open:  http://localhost/preflight.php
+echo   2. Then open:  http://localhost/!WEBPATH!preflight.php
 echo      It reports the exact port MySQL is on.
 echo.
 echo   3. If still stuck, open in browser:
-echo      http://localhost/xampp_mysql_fix.php
+echo      http://localhost/!WEBPATH!xampp_mysql_fix.php
 echo      (works even when MySQL is down)
 echo.
 echo ============================================================

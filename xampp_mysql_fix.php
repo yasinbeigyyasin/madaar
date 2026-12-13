@@ -4,7 +4,7 @@
  * ------------------------------------------------------------
  * فایل XAMPP_MYSQL_FIX.md در بستهٔ zip نیست (md ها حذف می‌شوند).
  * این صفحه همان محتوا را در مرورگر نشان می‌دهد:
- *   http://localhost/xampp_mysql_fix.php
+ *   http://localhost/madar/xampp_mysql_fix.php
  */
 $base = rtrim((string)(getenv('BASE_URL') ?: ''), '/');
 $port = getenv('DB_PORT') ?: '3306';
