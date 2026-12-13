@@ -31,7 +31,12 @@ $err      = null;
 // توابع کمکی
 // ---------------------------------------------------------------------------
 function pdo_root(): PDO {
+    // اگر پورت پیش‌فرض بسته بود ولی MySQL روی ۳۳۰۷/۳۳۰۸ بود، همان را بگیر.
+    // (بدون این، نصب روی XAMPP با پورت جابه‌جا‌شده شکست می‌خورد.)
     $port = defined('DB_PORT') ? (int)DB_PORT : 3306;
+    foreach ([$port, 3306, 3307, 3308] as $__p) {
+        if (@fsockopen('127.0.0.1', $__p, $__e1, $__e2, 0.35) !== false) { $port = $__p; break; }
+    }
     return new PDO(sprintf('mysql:host=%s;port=%d;charset=%s', DB_HOST, $port, DB_CHARSET),
         DB_USER, DB_PASS, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 }
@@ -48,12 +53,28 @@ function execute_sql_file(PDO $pdo, string $path): array {
     $sql = preg_replace('/\/\*.*?\*\//s', '', $sql) ?? $sql;
     $statements = array_filter(array_map('trim', explode(';', $sql)));
     $ok = 0; $fail = 0;
+    // رفع یخ‌زدگی: فایل‌های بزرگ SQL اگر یک‌جا اجرا شوند، MySQL می‌تواند
+    // ثانیه‌ها قفل شود و روی XAMPP ویندوز کرش کند (خطای shutdown unexpectedly).
+    // دو محافظ: سقف زمانی کل فایل، و انصراف اگر زمان یک دستور غیرعادی شد.
+    $startTime = microtime(true);
+    $budget    = 60.0;   // کل یک فایل حداکثر ۶۰ ثانیه
     foreach ($statements as $stmt) {
         if ($stmt === '') continue;
+        if (microtime(true) - $startTime > $budget) {
+            $fail += count($statements) - ($ok + $fail);
+            break;   // بقیه را رها کن؛ نصب‌کننده پیام می‌دهد
+        }
+        $t0 = microtime(true);
         try { $pdo->exec($stmt); $ok++; }
         catch (Throwable $e) {
             // خطاهای تکراری (مثل IF NOT EXISTS) بی‌صدا رد می‌شوند ولی شمارش می‌شوند
             $fail++;
+        }
+        if (microtime(true) - $t0 > 10.0) {
+            // یک دستور بیش از ۱۰ ثانیه = جدول بزرگ یا قفل. ادامه دادن خطرناک است.
+            error_log('Madar install: slow statement abandoned: ' . mb_substr($stmt, 0, 120));
+            $fail += count($statements) - ($ok + $fail);
+            break;
         }
     }
     return ['statements' => count($statements), 'ok' => $ok, 'fail' => $fail];
@@ -301,6 +322,9 @@ if ($run) {
         $messages[] = 'پایگاه داده: ' . DB_NAME . ' بررسی شد.';
 
         $port = defined('DB_PORT') ? (int)DB_PORT : 3306;
+        foreach ([$port, 3306, 3307, 3308] as $__p) {
+            if (@fsockopen('127.0.0.1', $__p, $__e1, $__e2, 0.35) !== false) { $port = $__p; break; }
+        }
         $pdo = new PDO(
             sprintf('mysql:host=%s;port=%d;dbname=%s;charset=%s', DB_HOST, $port, DB_NAME, DB_CHARSET),
             DB_USER, DB_PASS,
