@@ -46,6 +46,30 @@ foreach ($optional as $ext => $why) {
     if (!$ok) $warns++;
 }
 
+// --- ۲.۵) پورت MySQL — علت رایج «MySQL shutdown unexpectedly» ---
+$cfgPort = defined('DB_PORT') ? (int)DB_PORT : 3306;
+$portOpen = @fsockopen('127.0.0.1', $cfgPort, $e1, $e2, 0.4) !== false;
+if ($portOpen) {
+    add($rows, 'MySQL port', 'ok', "پورت {$cfgPort} باز است ⬅ همین‌جا وصل می‌شود");
+} else {
+    $found = [];
+    foreach ([3306, 3307, 3308] as $p) {
+        if ($p === $cfgPort) continue;
+        if (@fsockopen('127.0.0.1', $p, $e1, $e2, 0.3) !== false) $found[] = $p;
+    }
+    if ($found) {
+        add($rows, 'MySQL port', 'warn',
+            "پورت {$cfgPort} بسته است، اما MySQL روی پورت " . implode(', ', $found) . " باز است ⬅ "
+            . "در config/local.php مقدار DB_PORT=" . $found[0] . " بگذار");
+        $warns++;
+    } else {
+        add($rows, 'MySQL port', 'fail',
+            "پورت {$cfgPort} بسته است و هیچ MySQL روی ۳۳۰۶/۳۳۰۷/۳۳۰۸ نیست ⬅ "
+            . "XAMPP Control Panel → MySQL → Start. اگر خاموش می‌شود: mysql_error.log را ببین");
+        $fails++;
+    }
+}
+
 // --- ۳) اتصال به دیتابیس ---
 $dbStatus = 'fail';
 $dbDetail = '';
