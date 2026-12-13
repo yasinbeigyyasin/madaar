@@ -358,6 +358,17 @@
     ensureSelectValue(durInput, t.duration_min===''?'':t.duration_min);
     if (prioInput) prioInput.value = t.priority || PRIO;
     setSubject(t.subject_id || '');
+    // اگر نوع تسک در بخش «انواع بیشتر» است، آن بخش را باز کن تا انتخاب دیده شود
+    (function () {
+      const activeOpt = document.querySelector('.type-opt.active');
+      const more = document.getElementById('typeMore');
+      const toggle = document.getElementById('typeMoreToggle');
+      if (activeOpt && more && more.contains(activeOpt)) {
+        more.hidden = false;
+        toggle?.setAttribute('aria-expanded', 'true');
+        toggle?.classList.add('open');
+      }
+    })();
     setType(t.task_type, false);
     document.getElementById('taskModalTitle').textContent = 'ویرایش تسک';
     document.getElementById('deleteTaskBtn').style.display = '';
@@ -548,14 +559,29 @@
   });
 
   document.addEventListener('keydown', (e)=>{ if(e.key==='Escape'){ clearCopyMode(); hideCtx(); } });
-  document.getElementById('typeGrid').addEventListener('click', e=>{
-    const o=e.target.closest('.type-opt'); if(!o) return;
+  // نوع تسک: هم شبکهٔ اصلی (۵ نوع) و هم «انواع بیشتر» (افشای تدریجی)
+  function onTypePick(e){
+    const o = e.target.closest('.type-opt'); if (!o) return;
     setType(o.dataset.type, true, true);
     const hi = document.getElementById('taskHeadIco');
     if (hi) hi.innerHTML = o.querySelector('.icon-tile')?.innerHTML || hi.innerHTML;
-    // مسیر پیشنهادی: نوع تسک → درس → فصل. اجبار نیست، فقط تمرکز را به قدم بعد می‌برد.
+    // مسیر پیشنهادی: نوع تسک → درس → فصل
     setTimeout(()=>subjChips?.querySelector('.subj-chip[data-subject]:not([data-subject=""])')?.focus(), 80);
-  });
+  }
+  document.getElementById('typeGrid')?.addEventListener('click', onTypePick);
+  document.getElementById('typeMore')?.addEventListener('click', onTypePick);
+
+  // باز/بستن «انواع بیشتر» — و اگر نوع فعال در بخش دوم بود، باز بماند
+  const typeMoreToggle = document.getElementById('typeMoreToggle');
+  const typeMoreBox = document.getElementById('typeMore');
+  if (typeMoreToggle && typeMoreBox) {
+    typeMoreToggle.addEventListener('click', () => {
+      const open = typeMoreBox.hidden;
+      typeMoreBox.hidden = !open;
+      typeMoreToggle.setAttribute('aria-expanded', String(open));
+      typeMoreToggle.classList.toggle('open', open);
+    });
+  }
   document.getElementById('quickPresets')?.addEventListener('click', e=>{
     const b=e.target.closest('[data-preset]'); if(b) applyPreset(b.dataset.preset);
   });

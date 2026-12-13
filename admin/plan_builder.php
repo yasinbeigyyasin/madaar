@@ -51,7 +51,7 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
     </div>
   </div>
   <div class="builder-toolbar">
-    <span class="save-status" id="saveStatus"><?= icon('check-circle',16) ?> ذخیره خودکار فعال</span>
+    <span class="save-status" id="saveStatus"><?= icon('edit',16) ?> آمادهٔ ویرایش</span>
     <div class="week-nav">
       <a href="?student=<?= $studentId ?>&week=<?= $prevWeek ?>" class="btn btn-ghost btn-icon" data-tip="هفته قبل"><?= icon('chevron-right',18) ?></a>
       <span class="wk"><?= jalali_date($weekStart) ?> تا <?= jalali_date($weekEnd) ?></span>
@@ -60,24 +60,61 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
   </div>
 </div>
 
-<div class="flex gap-2 wrap mb-4">
-  <button class="btn btn-ghost btn-sm" id="copyWeekBtn"><?= icon('copy',15) ?> کپی از هفته قبل</button>
-  <button class="btn btn-ghost btn-sm" id="seedSpecialBtn"><?= icon('sparkles',15) ?> واحد ویژه پیش‌فرض</button>
-  <button class="btn btn-ghost btn-sm" id="clearPlanBtn" style="color:var(--danger);border-color:rgba(217,116,116,.28)"><?= icon('trash',15) ?> حذف کل برنامه</button>
-  <span class="copy-hint" id="copyHint" style="display:none">
-    <?= icon('copy',14) ?> <span id="copyHintText">برای کپی، خانه مقصد را بزنید</span>
-    <button type="button" id="stopPasteBtn" class="copy-hint-stop" data-tip="پایان کپی (Esc)"><?= icon('close',13) ?></button>
-  </span>
-  <span class="badge <?= $plan['status']==='published'?'badge-sage':'badge-gold' ?>" id="statusBadge">
-    <?= $plan['status']==='published' ? icon('check-circle',13).' منتشر شده' : icon('edit',13).' پیش‌نویس' ?>
-  </span>
-  <button class="btn btn-gold btn-sm" id="publishBtn" data-status="<?= e($plan['status']) ?>" style="margin-right:auto">
-    <?= $plan['status']==='published' ? icon('edit',15).' بازگشت به پیش‌نویس' : icon('rocket',15).' انتشار برنامه' ?>
-  </button>
+<?php
+// ── Hick's law: حداکثر ۵ کنترل هم‌وزن. بقیه در منوی «بیشتر» (افشای تدریجی) ──
+?>
+<div class="pb-toolbar">
+  <div class="pb-toolbar-primary">
+    <span class="badge <?= $plan['status']==='published'?'badge-sage':'badge-gold' ?>" id="statusBadge">
+      <?= $plan['status']==='published' ? icon('check-circle',13).' منتشر شده' : icon('edit',13).' پیش‌نویس' ?>
+    </span>
+    <span class="copy-hint" id="copyHint" style="display:none">
+      <?= icon('copy',14) ?> <span id="copyHintText">خانهٔ مقصد را بزنید</span>
+      <button type="button" id="stopPasteBtn" class="copy-hint-stop" data-tip="پایان کپی (Esc)"><?= icon('close',13) ?></button>
+    </span>
+  </div>
+
+  <div class="pb-toolbar-actions">
+    <button class="btn btn-ghost btn-sm" id="continueBtn" type="button" title="برو به اولین خانهٔ خالی">
+      <?= icon('arrow-left',15) ?> ادامهٔ برنامه
+    </button>
+
+    <div class="pb-more">
+      <button class="btn btn-ghost btn-sm pb-more-btn" type="button" id="moreBtn"
+              aria-haspopup="true" aria-expanded="false" aria-controls="moreMenu">
+        <?= icon('menu',15) ?> بیشتر
+      </button>
+      <div class="pb-more-menu" id="moreMenu" role="menu" hidden>
+        <button type="button" role="menuitem" id="copyWeekBtn"><?= icon('copy',15) ?> کپی از هفته قبل</button>
+        <button type="button" role="menuitem" id="seedSpecialBtn"><?= icon('sparkles',15) ?> واحد ویژهٔ پیش‌فرض</button>
+        <?php if ($historyPlans): ?>
+        <button type="button" role="menuitem" data-jump="#planMemoryPanel"><?= icon('history',15) ?> حافظهٔ برنامه‌های قبلی</button>
+        <?php endif; ?>
+        <?php if ($copyTargets): ?>
+        <button type="button" role="menuitem" data-jump="#planCopyPanel"><?= icon('copy',15) ?> کپی برای دانش‌آموز دیگر</button>
+        <?php endif; ?>
+        <div class="pb-more-sep"></div>
+        <button type="button" role="menuitem" class="danger" id="clearPlanBtn"><?= icon('trash',15) ?> حذف کل برنامه</button>
+      </div>
+    </div>
+
+    <button class="btn btn-gold btn-sm" id="publishBtn" data-status="<?= e($plan['status']) ?>">
+      <?= $plan['status']==='published' ? icon('edit',15).' بازگشت به پیش‌نویس' : icon('rocket',15).' انتشار برنامه' ?>
+    </button>
+  </div>
+</div>
+
+<!-- ── نوار پیشرفت (اثر هدف): چقدر از هفته پر شده ── -->
+<div class="pb-progress" id="pbProgress">
+  <div class="pb-progress-text">
+    <b id="pbProgressLabel">هفته خالی است</b>
+    <span class="muted" id="pbProgressHint">از یک خانه شروع کن — هر روز ۷ واحد دارد</span>
+  </div>
+  <div class="pb-progress-track"><span id="pbProgressBar" style="width:0%"></span></div>
 </div>
 
 <?php if ($historyPlans): ?>
-<div class="copy-plan-panel plan-memory-panel">
+<div class="copy-plan-panel plan-memory-panel" id="planMemoryPanel">
   <div>
     <b><?= icon('history',16) ?> حافظه برنامه‌های قبلی این دانش‌آموز</b>
     <span class="muted">یک برنامه قبلی را انتخاب کنید تا جایگزین برنامه هفته جاری شود.</span>
@@ -97,7 +134,7 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
 <?php endif; ?>
 
 <?php if ($copyTargets): ?>
-<div class="copy-plan-panel">
+<div class="copy-plan-panel" id="planCopyPanel">
   <div>
     <b><?= icon('copy',16) ?> کپی کل برنامه هفته</b>
     <span class="muted">همه تسک‌های این هفته را برای دانش‌آموز دیگر می‌سازد (در مقصد به حالت پیش‌نویس).</span>
@@ -147,7 +184,7 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
             <?= builder_task_pill($t) ?>
           <?php endforeach; ?>
           </div>
-          <div class="cell-add"><?= icon('plus',18) ?></div>
+          <div class="cell-add" aria-hidden="true"><span class="ca-plus"><?= icon('plus',14) ?> افزودن</span></div>
         </td>
         <?php endforeach; ?>
       </tr>
@@ -215,14 +252,34 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
         <section class="tm-col">
           <div class="field">
             <label><?= icon('tasks',15) ?> نوع تسک</label>
+            <?php
+            // ── Hick's law: ۵ نوع پرکاربرد اول، بقیه با افشای تدریجی ──
+            $primaryTypes  = ['study_test', 'test', 'study', 'review', 'reading'];
+            $secondaryTypes = array_values(array_diff(array_keys(TASK_TYPES), $primaryTypes));
+            ?>
             <div class="type-grid" id="typeGrid">
-              <?php foreach (TASK_TYPES as $k=>$tt): ?>
+              <?php foreach ($primaryTypes as $k): if (!isset(TASK_TYPES[$k])) continue; $tt = TASK_TYPES[$k]; ?>
               <div class="type-opt <?= $k==='study_test'?'active':'' ?>" data-type="<?= $k ?>">
                 <span class="icon-tile <?= in_array($k,['test','exam'])?'':'sage' ?>"><?= icon($tt['icon'],18) ?></span>
                 <div class="t"><?= e($tt['label']) ?></div>
               </div>
               <?php endforeach; ?>
             </div>
+
+            <div class="type-more" id="typeMore" hidden>
+              <div class="type-grid">
+                <?php foreach ($secondaryTypes as $k): $tt = TASK_TYPES[$k]; ?>
+                <div class="type-opt" data-type="<?= $k ?>">
+                  <span class="icon-tile sage"><?= icon($tt['icon'],18) ?></span>
+                  <div class="t"><?= e($tt['label']) ?></div>
+                </div>
+                <?php endforeach; ?>
+              </div>
+            </div>
+            <button type="button" class="type-more-toggle" id="typeMoreToggle"
+                    aria-expanded="false" aria-controls="typeMore">
+              <?= icon('chevron-down',14) ?> انواع بیشتر
+            </button>
           </div>
 
 
@@ -384,7 +441,7 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
   ], $subjects), JSON_UNESCAPED_UNICODE) ?>;
 </script>
 <?php
-panel_end(['builder.js', 'builder_mobile.js', 'builder_ux.js']);
+panel_end(['builder.js', 'builder_ux2.js', 'builder_mobile.js', 'builder_ux.js']);
 
 /* ---- normalize current plan capacity for advisor builder ---- */
 function normalize_builder_plan_capacity(int $planId): void {
