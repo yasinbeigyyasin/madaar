@@ -15,7 +15,7 @@ set "LOG=%XAMPP%\mysql\data\mysql_error.log"
 set "DATA=%XAMPP%\mysql\data"
 
 REM ---------- 1) is mysqld running? ----------
-echo [1/5] Is MySQL running right now?
+echo [1/6] Is MySQL running right now?
 tasklist /FI "IMAGENAME eq mysqld.exe" 2>nul | find /I "mysqld.exe" >nul
 if errorlevel 1 (
     echo    NO - mysqld.exe is not running. That is why the app cannot connect.
@@ -27,7 +27,7 @@ if errorlevel 1 (
 echo.
 
 REM ---------- 2) read the actual error ----------
-echo [2/5] Reading the error log...
+echo [2/6] Reading the error log...
 echo       %LOG%
 echo.
 if not exist "%LOG%" (
@@ -43,7 +43,7 @@ echo    ------------------------------------------------------
 echo.
 
 REM ---------- 3) match known causes ----------
-echo [3/5] Matching against known causes...
+echo [3/6] Matching against known causes...
 set "CAUSE="
 findstr /I /C:"Bind on TCP/IP" /C:"another mysqld" /C:"Do you already have" /C:"10048" "%LOG%" >nul 2>&1 && set "CAUSE=PORT"
 if not defined CAUSE (
@@ -120,7 +120,7 @@ echo.
 goto :ports
 
 :ports
-echo [4/5] Which MySQL ports are listening?
+echo [4/6] Which MySQL ports are listening?
 set "ANY="
 for %%P in (3306 3307 3308) do (
     netstat -ano | findstr /R /C:":%%P .*LISTENING" >nul 2>&1
@@ -140,8 +140,35 @@ if not defined ANY (
 )
 echo.
 
+REM ---------- 6) innodb log size mismatch (most common cause of "dies in seconds") ----------
+echo [6/6] Did someone change innodb_log_file_size without resetting logs?
+set "INI=%XAMPP%\mysql\bin\my.ini"
+set "LOGSIZE="
+if exist "%INI%" (
+    for /f "tokens=1,2 delims==" %%a in ('findstr /I /C:"innodb_log_file_size" "%INI%" 2^>nul') do (
+        set "LOGSIZE=%%b"
+    )
+)
+if defined LOGSIZE (
+    echo    my.ini sets innodb_log_file_size = !LOGSIZE!
+    echo    !! If the ib_logfile0/ib_logfile1 on disk were created at a
+    echo    !! different size, MariaDB starts and then dies within seconds.
+    echo    !! FIX: stop MySQL, delete ib_logfile0 and ib_logfile1 ONLY,
+    echo    !! then start. See xampp_mysql_rollback.bat
+) else (
+    echo    innodb_log_file_size is NOT set - using the default. Good.
+)
+echo.
+if exist "%LOG%" (
+    findstr /I /C:"log file size" /C:"log file size mismatch" /C:"innodb_log_file_size" "%LOG%" >nul 2>&1 && (
+        echo    !! The error log CONFIRMS a log-size mismatch.
+        echo    !! Run: xampp_mysql_rollback.bat
+        echo.
+    )
+)
+
 REM ---------- 5) leftover temp files (the #1 real fix) ----------
-echo [5/5] Leftover temp files from the crash?
+echo [5/6] Leftover temp files from the crash?
 if exist "%DATA%\ib_logfile0" (echo    FOUND: ib_logfile0  ^<- these block startup)
 if exist "%DATA%\ib_logfile1" (echo    FOUND: ib_logfile1  ^<- these block startup)
 if exist "%DATA%\#innodb_temp" (echo    FOUND: #innodb_temp folder)
