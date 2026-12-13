@@ -1619,112 +1619,6 @@ body.copy-mode .cell { cursor:copy; }
 
 
 /* =================================================================
-   Planner task modal v3 — true full-screen, compact no-page-scroll form
-   ================================================================= */
-#taskModal{
-  padding:0 !important;
-  align-items:stretch !important;
-  justify-content:stretch !important;
-}
-#taskModal .task-modal-full{
-  width:100vw !important;
-  height:100dvh !important;
-  max-width:none !important;
-  max-height:none !important;
-  border-radius:0 !important;
-  border:none !important;
-  overflow:hidden !important;
-}
-#taskModal .tm-head{
-  flex:0 0 auto;
-  padding:12px 18px !important;
-}
-#taskModal .tm-title .tm-ico{
-  width:38px !important;
-  height:38px !important;
-  border-radius:12px !important;
-}
-#taskModal .tm-title h3{font-size:1.02rem !important}
-#taskModal .tm-sub{font-size:.72rem !important}
-#taskModal .tm-form{height:100%; overflow:hidden !important}
-#taskModal .tm-grid{
-  grid-template-columns:minmax(360px,.82fr) minmax(520px,1.18fr) !important;
-  gap:14px !important;
-  padding:12px 18px !important;
-  overflow:hidden !important;
-  align-items:start !important;
-}
-#taskModal .tm-col{gap:10px !important; min-height:0;}
-#taskModal .tm-col .field > label{font-size:.78rem !important; margin-bottom:5px !important}
-#taskModal .input,
-#taskModal .select{
-  min-height:38px !important;
-  height:38px;
-  padding:7px 10px !important;
-  font-size:.86rem !important;
-  border-radius:10px !important;
-}
-#taskModal textarea.input{
-  height:58px !important;
-  min-height:58px !important;
-  resize:none;
-}
-#taskModal .subj-chips{
-  max-height:92px;
-  overflow:auto;
-  padding-inline-end:4px;
-  gap:6px !important;
-  scrollbar-width:thin;
-}
-#taskModal .subj-chip{
-  padding:5px 9px !important;
-  font-size:.75rem !important;
-}
-#taskModal .type-grid{
-  grid-template-columns:repeat(4,minmax(0,1fr)) !important;
-  gap:6px !important;
-}
-#taskModal .type-opt{
-  padding:7px 5px !important;
-  border-radius:11px !important;
-}
-#taskModal .type-opt .icon-tile{
-  width:26px !important;
-  height:26px !important;
-  margin-bottom:3px !important;
-}
-#taskModal .type-opt .t{font-size:.66rem !important; line-height:1.25}
-#taskModal .chap-picker-wrap{margin-top:6px !important; gap:8px !important}
-#taskModal .chap-picker-wrap .btn{min-height:34px; padding:0 12px; font-size:.78rem}
-#taskModal .tm-preview{
-  margin-top:0 !important;
-  padding-top:8px !important;
-}
-#taskModal .tm-preview .task-pill{
-  padding:8px 10px !important;
-  border-radius:11px !important;
-}
-#taskModal .tm-footer{
-  flex:0 0 auto;
-  padding:10px 18px !important;
-}
-#taskModal .tm-footer .btn-lg{
-  min-height:40px !important;
-  padding:0 22px !important;
-}
-@media(min-width:1280px){
-  #taskModal .type-grid{grid-template-columns:repeat(6,minmax(0,1fr)) !important;}
-  #taskModal .subj-chips{max-height:78px;}
-}
-@media(max-width:900px){
-  #taskModal .tm-grid{
-    grid-template-columns:1fr !important;
-    overflow:auto !important;
-  }
-  #taskModal .task-modal-full{height:100dvh !important;}
-}
-
-/* =================================================================
    Planner grid v4 — advisor-only clean plan view + real density modes
    ================================================================= */
 .plan-wrap{
@@ -1846,88 +1740,6 @@ body.copy-mode .cell { cursor:copy; }
 .cell.special .task-pill .tp-del{width:13px!important;height:13px!important;border-radius:4px!important;padding:0!important}
 .cell.special .task-pill .tp-copy svg,
 .cell.special .task-pill .tp-del svg{width:9px!important;height:9px!important}
-
-/* مودال افزودن تسک: تمام‌صفحه، تمیزتر، با مسیر ساده پرکردن */
-#taskModal .task-modal-full{
-  background:
-    radial-gradient(circle at 92% 0%, rgba(203,172,128,.16), transparent 34%),
-    radial-gradient(circle at 12% 5%, rgba(107,136,114,.13), transparent 36%),
-    linear-gradient(160deg,var(--surface-2),var(--bg)) !important;
-}
-#taskModal .tm-head{
-  background:rgba(12,21,18,.72);
-  backdrop-filter:blur(14px);
-  border-bottom:1px solid rgba(255,255,255,.07) !important;
-}
-#taskModal .tm-grid{
-  grid-template-columns:minmax(420px,.9fr) minmax(520px,1.1fr) !important;
-  gap:18px !important;
-  padding:16px 22px !important;
-}
-#taskModal .tm-col{
-  background:rgba(255,255,255,.025);
-  border:1px solid rgba(255,255,255,.06);
-  border-radius:22px;
-  padding:14px;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.025);
-}
-#taskModal .tm-col .field{
-  background:rgba(12,21,18,.30);
-  border:1px solid rgba(255,255,255,.055);
-  border-radius:16px;
-  padding:10px;
-}
-#taskModal .tm-col .field > label{
-  color:var(--gold-light);
-  font-weight:1000;
-}
-#taskModal .tm-col:first-child .field:nth-child(1) > label::before{content:'۱';}
-#taskModal .tm-col:first-child .field:nth-child(2) > label::before{content:'۲';}
-#taskModal .tm-col:nth-child(2) .field:nth-child(1) > label::before{content:'۳';}
-#taskModal .tm-col .field > label::before{
-  width:22px;height:22px;border-radius:8px;
-  display:inline-grid;place-items:center;
-  background:linear-gradient(135deg,var(--gold-light),var(--gold));
-  color:#171006;font-size:.72rem;font-weight:1000;margin-left:2px;
-}
-#taskModal .type-opt{
-  background:rgba(255,255,255,.035) !important;
-  border-color:rgba(255,255,255,.07) !important;
-}
-#taskModal .type-opt.active{
-  background:linear-gradient(135deg,rgba(203,172,128,.18),rgba(107,136,114,.08)) !important;
-  border-color:var(--gold) !important;
-  box-shadow:0 0 0 1px rgba(203,172,128,.15) inset;
-}
-#taskModal .subj-chip{
-  background:rgba(255,255,255,.035) !important;
-}
-#taskModal .chap-picker-wrap .btn{
-  background:linear-gradient(135deg,#85d89f,#5fae7b) !important;
-  color:#0c1512 !important;
-  border:none !important;
-  font-weight:1000;
-}
-#taskModal .tm-preview{
-  background:rgba(203,172,128,.06);
-  border:1px dashed rgba(203,172,128,.24);
-  border-radius:16px;
-  padding:10px !important;
-}
-#taskModal .tm-footer{
-  background:rgba(12,21,18,.78) !important;
-  backdrop-filter:blur(12px);
-}
-@media(max-width:980px){
-  #taskModal .tm-grid{grid-template-columns:1fr!important;overflow:auto!important}
-  #taskModal .tm-col{padding:12px}
-}
-/* step numbering refinement */
-#taskModal .tm-col:first-child .field:nth-child(3) > label::before{content:'۳';}
-#taskModal .tm-col:nth-child(2) .field:nth-child(1) > label::before{content:'';display:none;}
-#taskModal .chapter-step-field .chap-picker-wrap[hidden] + .no-chapter-hint{display:block}
-#taskModal .chapter-step-field .chap-picker-wrap:not([hidden]) + .no-chapter-hint{display:none}
-
 /* ============================================================================
    موبایل — نوار واحد (جای اسکرول افقی جدول ۷×۸)
    فقط زیر ۸۶۰px فعال است؛ دسکتاپ دست‌نخورده می‌ماند.
@@ -2284,4 +2096,220 @@ body.copy-mode .cell { cursor:copy; }
   .tm-footer .tm-delete{ flex:0 0 auto; }
   .tm-summary{ font-size:.78rem; }
   .tm-dest-chip{ min-height:40px; }
+}
+
+/* ============================================================================
+   مودال افزودن تسک — طراحی واحد و نهایی
+   ----------------------------------------------------------------------------
+   قبلاً پنج بلوک CSS روی هم انبار شده بودند (v3، بازطراحی، و اصلاحات من) و
+   آخرین بلوک با !important برنده می‌شد:
+     #taskModal .tm-form{height:100%;overflow:hidden!important}
+     #taskModal .tm-grid{grid-template-columns:minmax(360px,..) minmax(520px,..)!important;
+                         overflow:hidden!important}
+   یعنی چیدمان دو ستونیِ بدون اسکرول. محتوای جدید جا نمی‌شد و بریده می‌شد.
+   این بلوک جای همهٔ آن‌ها را می‌گیرد: یک ستون، قابل اسکرول، دکمهٔ ذخیرهٔ چسبان.
+   ============================================================================ */
+
+/* ---------- ۱) قالب کلی ---------- */
+#taskModal{
+  padding:0 !important;
+  align-items:stretch !important;
+  justify-content:stretch !important;
+}
+#taskModal .task-modal-full{
+  width:100% !important; max-width:none !important;
+  height:100dvh !important; max-height:100dvh !important;
+  border-radius:0 !important; border:none !important;
+  display:flex !important; flex-direction:column !important;
+  overflow:hidden !important;
+  background:
+    radial-gradient(circle at 92% 0%, rgba(203,172,128,.13), transparent 36%),
+    linear-gradient(165deg, var(--surface-2), var(--bg)) !important;
+}
+
+/* دسکتاپ: کارت وسط‌چین، نه تمام‌صفحه */
+@media (min-width:900px){
+  #taskModal{ padding:24px !important; align-items:center !important; justify-content:center !important; }
+  #taskModal .task-modal-full{
+    width:min(720px,94vw) !important;
+    height:auto !important;
+    max-height:min(88dvh,880px) !important;
+    border-radius:24px !important;
+    border:1px solid var(--border) !important;
+    box-shadow:0 30px 80px rgba(0,0,0,.55) !important;
+  }
+}
+
+/* ---------- ۲) هدر ثابت ---------- */
+#taskModal .tm-head{
+  flex:0 0 auto !important;
+  padding:14px 20px !important;
+  background:rgba(12,21,18,.75) !important;
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(255,255,255,.07) !important;
+}
+#taskModal .tm-title .tm-ico{ width:38px !important; height:38px !important; border-radius:12px !important; }
+#taskModal .tm-title h3{ font-size:1.02rem !important; }
+#taskModal .tm-sub{ font-size:.73rem !important; margin-top:1px !important; }
+
+/* ---------- ۳) ردیف مقصد ---------- */
+#taskModal .tm-dest{
+  flex:0 0 auto !important;
+  padding:10px 20px !important;
+  border-bottom:1px solid rgba(255,255,255,.06) !important;
+  background:rgba(203,172,128,.05) !important;
+}
+
+/* ---------- ۴) فرم: ستون واحد و قابل اسکرول ---------- */
+#taskModal .tm-form{
+  display:flex !important; flex-direction:column !important;
+  flex:1 1 auto !important;
+  min-height:0 !important;
+  height:auto !important;      /* ← کلید حل مشکل: height:100% حذف شد */
+  overflow:hidden !important;
+}
+#taskModal .tm-grid{
+  display:flex !important; flex-direction:column !important;
+  grid-template-columns:none !important;   /* ← چیدمان دو ستونی حذف شد */
+  gap:14px !important;
+  padding:16px 20px !important;
+  flex:1 1 auto !important;
+  min-height:0 !important;
+  overflow-y:auto !important;  /* ← حالا اسکرول دارد */
+  overflow-x:hidden !important;
+  -webkit-overflow-scrolling:touch;
+  align-items:stretch !important;
+}
+#taskModal .tm-col{
+  display:flex !important; flex-direction:column !important;
+  gap:14px !important;
+  background:none !important; border:none !important; box-shadow:none !important;
+  padding:0 !important; border-radius:0 !important;
+  min-width:0 !important;
+}
+
+/* فیلدها: کارت ساده و یک‌دست، بدون شماره‌گذاری مصنوعی */
+#taskModal .tm-col .field{
+  background:rgba(255,255,255,.022) !important;
+  border:1px solid rgba(255,255,255,.055) !important;
+  border-radius:14px !important;
+  padding:12px !important;
+  margin:0 !important;
+}
+#taskModal .tm-col .field > label{
+  font-size:.8rem !important; margin-bottom:8px !important;
+  color:var(--text-2) !important; font-weight:800 !important;
+  display:flex !important; align-items:center !important; gap:6px !important;
+}
+/* اعداد شماره‌گذاری قدیمی حذف می‌شوند */
+#taskModal .tm-col .field > label::before{
+  content:none !important;
+  display:none !important;
+}
+
+/* ---------- ۵) جستجوی درس ---------- */
+#taskModal .tm-subj-search{
+  width:100% !important; margin-bottom:9px !important;
+  min-height:42px !important;
+}
+#taskModal .subj-chips{
+  max-height:150px !important;      /* بلندتر از ۹۲px قبلی */
+  overflow-y:auto !important;
+  display:flex !important; flex-wrap:wrap !important; gap:7px !important;
+  padding:2px !important;
+}
+#taskModal .subj-chips.searching{ max-height:240px !important; }
+#taskModal .subj-chip{
+  padding:8px 12px !important;
+  font-size:.8rem !important;
+  min-height:38px !important;
+  background:rgba(255,255,255,.035) !important;
+}
+
+/* ---------- ۶) انواع تسک ---------- */
+#taskModal .type-grid{
+  display:grid !important;
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  gap:8px !important;
+}
+@media (min-width:700px){
+  #taskModal .type-grid{ grid-template-columns:repeat(5,minmax(0,1fr)) !important; }
+}
+#taskModal .type-opt{
+  padding:10px 6px !important;
+  background:rgba(255,255,255,.035) !important;
+  border:1px solid rgba(255,255,255,.07) !important;
+  border-radius:12px !important;
+}
+#taskModal .type-opt.active{
+  background:linear-gradient(135deg,rgba(203,172,128,.18),rgba(107,136,114,.08)) !important;
+  border-color:var(--gold) !important;
+}
+#taskModal .type-opt .icon-tile{ width:30px !important; height:30px !important; border-radius:9px !important; margin:0 auto 5px !important; }
+#taskModal .type-opt .t{ font-size:.73rem !important; line-height:1.25 !important; }
+
+/* ---------- ۷) خلاصه + تنظیمات بیشتر ---------- */
+#taskModal .tm-summary{
+  background:rgba(107,136,114,.10) !important;
+  border:1px solid rgba(107,136,114,.22) !important;
+  border-radius:12px !important;
+  padding:11px 13px !important;
+  font-size:.82rem !important;
+}
+#taskModal .tm-more{
+  display:flex !important; flex-direction:column !important; gap:12px !important;
+  padding:12px !important;
+  border:1px dashed rgba(255,255,255,.10) !important;
+  border-radius:14px !important;
+  background:rgba(0,0,0,.14) !important;
+}
+#taskModal .tm-more[hidden]{ display:none !important; }
+#taskModal .tm-more .grid{ display:grid !important; grid-template-columns:1fr 1.2fr !important; gap:12px !important; }
+
+/* ---------- ۸) فوتر چسبان ---------- */
+#taskModal .tm-footer{
+  flex:0 0 auto !important;
+  position:sticky !important; bottom:0 !important; z-index:10 !important;
+  display:flex !important; align-items:center !important; gap:12px !important;
+  padding:12px 20px !important;
+  background:rgba(12,21,18,.92) !important;
+  backdrop-filter:blur(14px);
+  border-top:1px solid rgba(255,255,255,.08) !important;
+}
+#taskModal .tm-footer .tm-hint{
+  flex:1 !important; text-align:center !important;
+  font-size:.75rem !important; color:var(--text-3) !important;
+  display:flex !important; align-items:center !important; justify-content:center !important; gap:5px !important;
+}
+#taskModal .tm-footer .tm-delete{
+  margin-inline-end:0 !important;
+  font-size:.78rem !important; opacity:.7 !important;
+  min-height:40px !important;
+}
+#taskModal .tm-footer .tm-delete:hover{ opacity:1 !important; color:var(--danger) !important; }
+#taskModal .tm-footer .tm-save{
+  margin-inline-start:auto !important;
+  min-width:180px !important; min-height:48px !important;
+  font-size:.9rem !important;
+}
+
+/* ---------- ۹) موبایل ---------- */
+@media (max-width:699px){
+  #taskModal .tm-head{ padding:11px 14px !important; }
+  #taskModal .tm-dest{ padding:9px 14px !important; }
+  #taskModal .tm-grid{ padding:13px 14px !important; gap:12px !important; }
+  #taskModal .tm-footer{
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px)) !important;
+    flex-wrap:wrap !important; gap:8px !important;
+  }
+  #taskModal .tm-footer .tm-hint{ display:none !important; }
+  #taskModal .tm-footer .tm-save{
+    flex:1 1 100% !important; min-width:0 !important;
+    margin-inline-start:0 !important;
+    min-height:52px !important; font-size:.95rem !important;
+  }
+  #taskModal .tm-footer .tm-delete{ flex:0 0 auto !important; }
+  #taskModal .type-grid{ grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+  #taskModal .tm-more .grid{ grid-template-columns:1fr !important; }
+  #taskModal .subj-chips{ max-height:170px !important; }
 }
