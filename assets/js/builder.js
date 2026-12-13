@@ -272,26 +272,88 @@
 
   /* ---------------- live preview ---------------- */
   function updatePreview(){
-    const pill = document.getElementById('previewPill');
-    if (!pill) return;
     const type = document.getElementById('taskType').value;
-    pill.className = 'task-pill type-' + type;
-    pill.style.cursor = 'default'; pill.style.paddingTop = '9px';
-    document.getElementById('pvTitle').textContent = titleInput.value.trim() || buildTitle(type) || 'تسک';
-    const meta = [];
-    if (targetInput.value !== '') meta.push(faNumLocal(targetInput.value) + ' ' + (unitInput.value || ''));
-    if (durInput.value) meta.push(faNumLocal(durInput.value) + ' دقیقه');
-    if (srcInput && srcInput.value.trim()) meta.push('منبع: ' + srcInput.value.trim());
-    document.getElementById('pvMeta').textContent = meta.join(' · ');
-    document.getElementById('pvMeta').style.display = meta.length ? '' : 'none';
-    document.getElementById('pvType').textContent = (window.TASK_TYPES?.[type]?.label) || type;
-    // header icon/sub
+
+    // ── خلاصهٔ یک‌خطی جای کارت پیش‌نمایش را گرفت:
+    // کاربر پیش از کلیک می‌بیند چه ساخته می‌شود، بدون کارت تکراری.
+    const sumEl = document.getElementById('tmSummaryText');
+    if (sumEl) {
+      const parts = [];
+      const subj = currentSubjectName();
+      if (subj) parts.push(subj);
+      const typeLabel = (window.TASK_TYPES?.[type]?.label) || type;
+      parts.push(typeLabel);
+      if (targetInput.value !== '') parts.push(faNumLocal(targetInput.value) + ' ' + (unitInput.value || ''));
+      if (durInput.value) parts.push(faNumLocal(durInput.value) + ' دقیقه');
+      if (srcInput && srcInput.value.trim()) parts.push(srcInput.value.trim());
+      sumEl.textContent = parts.join(' · ');
+    }
+
+    // ── شمارندهٔ تنظیماتی که کاربر دستی عوض کرده (تا بداند چیزی پنهان نمانده)
+    const countEl = document.getElementById('tmMoreCount');
+    if (countEl) {
+      let n = 0;
+      if (srcInput && srcInput.value.trim()) n++;
+      if (descInput && descInput.value.trim()) n++;
+      countEl.textContent = n ? '(' + faNumLocal(n) + ')' : '';
+    }
+
+    // ── مقصد را نشان بده: کاربر باید بداند کدام خانه را پر می‌کند
+    renderDest();
+
     const sub = document.getElementById('taskModalSub');
     if (sub && !document.getElementById('taskId').value) {
       sub.textContent = currentSubjectName()
-        ? ('درس: ' + currentSubjectName() + ' — بقیه موارد خودکار پر شد، در صورت نیاز ویرایش کنید.')
-        : 'درس و نوع را انتخاب کنید؛ بقیه‌ی موارد خودکار پر می‌شوند.';
+        ? ('درس: ' + currentSubjectName() + ' — بقیه موارد خودکار پر شد.')
+        : 'درس را انتخاب کنید؛ بقیه‌ی موارد خودکار پر می‌شوند.';
     }
+  }
+
+  /* ---------------- مقصد (روز / واحد) ---------------- */
+  const DAY_LABELS = window.DAY_NAMES || ['شنبه','یک‌شنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنج‌شنبه','جمعه'];
+  const UNIT_LABELS = window.UNIT_NAMES || ['واحد اول','واحد دوم','واحد سوم','واحد چهارم','واحد پنجم','واحد ششم','واحد هفتم','واحد ویژه'];
+
+  function renderDest(){
+    const txt = document.getElementById('tmDestText');
+    if (!txt) return;
+    const d = parseInt(document.getElementById('taskDay').value, 10);
+    const u = parseInt(document.getElementById('taskUnit').value, 10);
+    if (isNaN(d) || isNaN(u)) { txt.textContent = '—'; return; }
+    txt.textContent = (DAY_LABELS[d] || 'روز') + ' · ' + (UNIT_LABELS[u - 1] || 'واحد');
+
+    // چیپ‌های انتخابگر مقصد
+    const daysBox = document.getElementById('tmDestDays');
+    if (daysBox && !daysBox.dataset.built) {
+      daysBox.dataset.built = '1';
+      DAY_LABELS.forEach((name, i) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'tm-dest-chip'; b.dataset.day = i;
+        b.textContent = name;
+        b.addEventListener('click', () => {
+          document.getElementById('taskDay').value = i;
+          renderDest();
+        });
+        daysBox.appendChild(b);
+      });
+    }
+    const unitsBox = document.getElementById('tmDestUnits');
+    if (unitsBox && !unitsBox.dataset.built) {
+      unitsBox.dataset.built = '1';
+      UNIT_LABELS.forEach((name, i) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'tm-dest-chip'; b.dataset.unit = i + 1;
+        b.textContent = name.replace('واحد ', '');
+        b.addEventListener('click', () => {
+          document.getElementById('taskUnit').value = i + 1;
+          renderDest();
+        });
+        unitsBox.appendChild(b);
+      });
+    }
+    daysBox?.querySelectorAll('.tm-dest-chip').forEach(c =>
+      c.classList.toggle('active', parseInt(c.dataset.day, 10) === d));
+    unitsBox?.querySelectorAll('.tm-dest-chip').forEach(c =>
+      c.classList.toggle('active', parseInt(c.dataset.unit, 10) === u));
   }
 
   /* ---------- apply a server "smart suggestion" into the modal ---------- */
@@ -329,7 +391,27 @@
     document.getElementById('taskModalTitle').textContent = 'افزودن تسک';
     document.getElementById('taskHeadIco') && (document.getElementById('taskHeadIco').innerHTML = document.querySelector('.type-opt.active .icon-tile')?.innerHTML || document.getElementById('taskHeadIco').innerHTML);
     document.getElementById('deleteTaskBtn').style.display = 'none';
+
+    // ── بازنشانی وضعیت مودال در هر بار باز شدن ──
+    const sInput = document.getElementById('subjSearch');
+    if (sInput) { sInput.value = ''; }
+    if (subjChips) { subjChips.classList.remove('searching'); }
+    const sEmpty = document.getElementById('subjEmpty');
+    if (sEmpty) sEmpty.hidden = true;
+    if (subjChips) subjChips.querySelectorAll('.subj-chip').forEach(c => { c.hidden = false; });
+
+    const moreBox = document.getElementById('tmMore');
+    const moreBtn = document.getElementById('tmMoreToggle');
+    if (moreBox && moreBtn) {
+      moreBox.hidden = true;
+      moreBtn.setAttribute('aria-expanded', 'false');
+      moreBtn.classList.remove('open');
+    }
+    const destPicker = document.getElementById('tmDestPicker');
+    if (destPicker) destPicker.hidden = true;
+
     openModal('taskModal');
+    renderDest();
     setTimeout(()=>{ const c = subjChips?.querySelector('.subj-chip[data-subject]:not([data-subject=""])'); (c||titleInput).focus(); },180);
 
     // smart autofill: override defaults with last choice for this unit (non-blocking)
@@ -602,6 +684,65 @@
       setTimeout(() => chapterPickerBtn?.click(), 140);
     }
   });
+  /* ---------- جستجوی درس + «تنظیمات بیشتر» + انتخابگر مقصد ---------- */
+  const subjSearch = document.getElementById('subjSearch');
+  const subjEmpty = document.getElementById('subjEmpty');
+
+  function filterSubjects(term) {
+    if (!subjChips) return;
+    const q = (term || '').trim();
+    let shown = 0;
+    subjChips.querySelectorAll('.subj-chip').forEach((chip) => {
+      // «بدون درس» همیشه دیده شود
+      if (chip.dataset.subject === '') { chip.hidden = false; return; }
+      const name = chip.dataset.name || chip.textContent || '';
+      const match = !q || name.indexOf(q) !== -1;
+      chip.hidden = !match;
+      if (match) shown++;
+    });
+    if (subjEmpty) subjEmpty.hidden = !(q && shown === 0);
+    // با جستجو، ظرف چیپ‌ها باز شود تا همهٔ نتایج دیده شوند
+    if (q) subjChips.classList.add('searching');
+    else subjChips.classList.remove('searching');
+  }
+
+  subjSearch?.addEventListener('input', (e) => filterSubjects(e.target.value));
+  subjSearch?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      // اولین نتیجه را انتخاب کن (Enter = تأیید جستجو، نه ذخیرهٔ فرم)
+      const first = [...(subjChips?.querySelectorAll('.subj-chip') || [])]
+        .find((c) => c.dataset.subject !== '' && !c.hidden);
+      if (first) first.click();
+    }
+  });
+
+  // انتخابگر مقصد
+  document.getElementById('tmDestChange')?.addEventListener('click', () => {
+    const picker = document.getElementById('tmDestPicker');
+    if (!picker) return;
+    picker.hidden = !picker.hidden;
+    renderDest();
+  });
+
+  // «تنظیمات بیشتر»
+  const tmMoreToggle = document.getElementById('tmMoreToggle');
+  const tmMore = document.getElementById('tmMore');
+  if (tmMoreToggle && tmMore) {
+    tmMoreToggle.addEventListener('click', () => {
+      const open = tmMore.hidden;
+      tmMore.hidden = !open;
+      tmMoreToggle.setAttribute('aria-expanded', String(open));
+      tmMoreToggle.classList.toggle('open', open);
+    });
+  }
+
+  // با تغییر مقدار هدف/مدت/منبع، خلاصه و شمارنده به‌روز شود
+  [targetInput, durInput, srcInput, descInput, unitInput].forEach((el) => {
+    el?.addEventListener('input', updatePreview);
+    el?.addEventListener('change', updatePreview);
+  });
+
   // quick chapter buttons append/replace «فX» in the title
   chapQuick?.addEventListener('click', (e)=>{
     const b = e.target.closest('[data-chap]'); if(!b) return;

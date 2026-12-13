@@ -2184,3 +2184,104 @@ body.copy-mode .cell { cursor:copy; }
 .type-more-toggle:hover{ color:var(--gold); border-color:rgba(203,172,128,.4); }
 .type-more-toggle svg{ transition:transform .18s; }
 .type-more-toggle.open svg{ transform:rotate(180deg); }
+
+/* ============================================================================
+   مودال «افزودن تسک» — بازطراحی بر پایهٔ ممیزی
+   (BUILDER_MODAL_AUDIT.md: نیلسن #۶/#۸، Hick، Fitts، Tesler)
+   ============================================================================ */
+
+/* ── ردیف مقصد: کاربر می‌داند کدام خانه را پر می‌کند ── */
+.tm-dest{
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  padding:11px 22px; border-bottom:1px solid var(--border-soft);
+  background:rgba(203,172,128,.055);
+  position:relative;
+}
+.tm-dest-label{ display:inline-flex; align-items:center; gap:5px; font-size:.76rem; color:var(--text-3); }
+.tm-dest b{ font-size:.9rem; color:var(--gold-light); }
+.tm-dest-change{
+  margin-inline-start:auto; padding:6px 12px; min-height:34px;
+  border-radius:8px; border:1px solid var(--border-soft); background:none;
+  color:var(--text-2); font-family:inherit; font-size:.76rem; font-weight:700; cursor:pointer;
+}
+.tm-dest-change:hover{ border-color:var(--gold); color:var(--gold); }
+.tm-dest-picker{
+  flex-basis:100%; display:flex; flex-direction:column; gap:8px;
+  margin-top:8px; padding-top:10px; border-top:1px dashed var(--border-soft);
+}
+.tm-dest-picker[hidden]{ display:none; }
+.tm-dest-row{ display:flex; align-items:center; gap:8px; }
+.tm-dest-row > .muted{ font-size:.74rem; min-width:32px; }
+.tm-dest-chips{ display:flex; gap:5px; flex-wrap:wrap; }
+.tm-dest-chip{
+  padding:6px 10px; min-height:34px; border-radius:8px;
+  border:1px solid var(--border-soft); background:var(--surface-2);
+  color:var(--text-2); font-family:inherit; font-size:.76rem; font-weight:700; cursor:pointer;
+}
+.tm-dest-chip.active{ background:var(--gold); border-color:var(--gold); color:#141a15; }
+
+/* ── جستجوی درس (Hick) ── */
+.tm-subj-search{ margin-bottom:8px; }
+.tm-subj-empty{ font-size:.78rem; margin-top:4px; }
+#taskModal .subj-chips.searching{ max-height:220px; }
+
+/* ── خلاصهٔ مقادیر خودکار (جای پیش‌نمایش حذف‌شده) ── */
+.tm-summary{
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  padding:10px 12px; border-radius:11px;
+  background:rgba(107,136,114,.08); border:1px solid rgba(107,136,114,.18);
+  font-size:.82rem; color:var(--text-2); line-height:1.6;
+}
+.tm-sum-ico{ color:var(--sage); display:inline-flex; }
+
+/* ── تنظیمات بیشتر (افشای تدریجی) ── */
+.tm-more-toggle{
+  display:inline-flex; align-items:center; gap:7px; align-self:flex-start;
+  margin-top:2px; padding:9px 14px; min-height:40px;
+  border-radius:10px; border:1px dashed var(--border-soft); background:none;
+  color:var(--text-3); font-family:inherit; font-size:.8rem; font-weight:700; cursor:pointer;
+}
+.tm-more-toggle:hover{ color:var(--gold); border-color:rgba(203,172,128,.4); }
+.tm-more-toggle.open{ color:var(--gold); border-style:solid; }
+.tm-more-count{ color:var(--gold); font-weight:900; }
+.tm-more{
+  display:flex; flex-direction:column; gap:13px;
+  padding-top:14px; margin-top:4px; border-top:1px dashed var(--border-soft);
+  animation:tm-more-in .18s ease-out;
+}
+.tm-more[hidden]{ display:none; }
+@keyframes tm-more-in{ from{ opacity:0; transform:translateY(-4px); } to{ opacity:1; transform:none; } }
+
+/* ── فوتر: ذخیرهٔ چسبان و بزرگ، حذف دور و کم‌رنگ (Fitts معکوس) ── */
+.tm-footer{
+  position:sticky; bottom:0; z-index:5;
+  backdrop-filter:blur(10px);
+  background:linear-gradient(180deg, rgba(18,28,23,.72), rgba(14,23,19,.98));
+}
+.tm-footer .tm-hint{ flex:1; text-align:center; }
+.tm-footer .tm-delete{
+  color:var(--text-faint); opacity:.75; margin-inline-end:auto;
+}
+.tm-footer .tm-delete:hover{ color:var(--danger); opacity:1; }
+.tm-footer .tm-save{ min-width:190px; }
+
+/* ── کارت‌های نوع تسک: فشرده‌تر (Miller / چگالی) ── */
+#taskModal .type-opt{ padding:9px 10px; gap:7px; }
+#taskModal .type-opt .icon-tile{ width:30px; height:30px; border-radius:9px; }
+#taskModal .type-opt .t{ font-size:.76rem; line-height:1.3; }
+
+/* ── موبایل ── */
+@media (max-width:760px){
+  .tm-dest{ padding:10px 14px; }
+  .tm-dest b{ font-size:.84rem; }
+  .tm-footer{
+    position:sticky; bottom:0;
+    flex-wrap:wrap; gap:8px;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+  .tm-footer .tm-hint{ display:none; }          /* جا برای دکمهٔ اصلی */
+  .tm-footer .tm-save{ flex:1 1 100%; min-width:0; min-height:50px; font-size:.95rem; }
+  .tm-footer .tm-delete{ flex:0 0 auto; }
+  .tm-summary{ font-size:.78rem; }
+  .tm-dest-chip{ min-height:40px; }
+}

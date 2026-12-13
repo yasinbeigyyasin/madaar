@@ -235,7 +235,7 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
         <span class="tm-ico" id="taskHeadIco"><?= icon('plus',20) ?></span>
         <div>
           <h3 id="taskModalTitle">افزودن تسک</h3>
-          <span class="tm-sub" id="taskModalSub">درس و نوع را انتخاب کنید؛ بقیه‌ی موارد خودکار پر می‌شوند.</span>
+          <span class="tm-sub" id="taskModalSub">درس را انتخاب کنید؛ بقیه‌ی موارد خودکار پر می‌شوند.</span>
         </div>
       </div>
       <button class="modal-close" data-close><?= icon('close',18) ?></button>
@@ -243,6 +243,23 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
 
     <form id="taskForm" class="tm-form">
       <input type="hidden" name="id" id="taskId">
+
+      <!-- ── مقصد: کاربر باید بداند کدام خانه را پر می‌کند (نیلسن #۶) ── -->
+      <div class="tm-dest" id="tmDest">
+        <span class="tm-dest-label"><?= icon('calendar',14) ?> مقصد</span>
+        <b id="tmDestText">—</b>
+        <button type="button" class="tm-dest-change" id="tmDestChange">تغییر</button>
+        <div class="tm-dest-picker" id="tmDestPicker" hidden>
+          <div class="tm-dest-row">
+            <span class="muted">روز</span>
+            <div class="tm-dest-chips" id="tmDestDays"></div>
+          </div>
+          <div class="tm-dest-row">
+            <span class="muted">واحد</span>
+            <div class="tm-dest-chips" id="tmDestUnits"></div>
+          </div>
+        </div>
+      </div>
       <input type="hidden" name="day_index" id="taskDay">
       <input type="hidden" name="unit_index" id="taskUnit">
       <input type="hidden" name="task_type" id="taskType" value="study_test">
@@ -284,15 +301,21 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
 
 
           <div class="field">
-            <label><?= icon('book',15) ?> درس</label>
+            <label for="subjSearch"><?= icon('book',15) ?> درس
+              <span class="muted" style="font-weight:500">(تایپ کن تا فیلتر شود)</span>
+            </label>
+            <input class="input tm-subj-search" id="subjSearch" type="search"
+                   placeholder="نام درس…" autocomplete="off">
             <div class="subj-chips" id="subjChips">
               <button type="button" class="subj-chip active" data-subject=""><?= icon('close',13) ?> بدون درس</button>
               <?php foreach ($subjects as $s): ?>
-              <button type="button" class="subj-chip" data-subject="<?= (int)$s['id'] ?>" style="--c:<?= e($s['color'] ?? '#6b8872') ?>">
+              <button type="button" class="subj-chip" data-subject="<?= (int)$s['id'] ?>"
+                      data-name="<?= e($s['name']) ?>" style="--c:<?= e($s['color'] ?? '#6b8872') ?>">
                 <span class="subj-dot" style="background:<?= e($s['color'] ?? '#6b8872') ?>"></span><?= e($s['name']) ?>
               </button>
               <?php endforeach; ?>
             </div>
+            <div class="tm-subj-empty muted" id="subjEmpty" hidden>درسی با این نام پیدا نشد.</div>
             <select class="select" id="f_subject" name="subject_id" hidden>
               <option value="">— بدون درس —</option>
               <?php foreach ($subjects as $s): ?>
@@ -321,67 +344,72 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
             <input class="input" id="f_title" name="title" placeholder="با انتخاب درس خودکار پر می‌شود — مثلاً «زیست ف۴»">
           </div>
 
-          <div class="grid gap-3" style="grid-template-columns:1fr 1.2fr">
+          <!-- ── خلاصهٔ مقادیر خودکار: پیش از کلیک معلوم است چه ساخته می‌شود ── -->
+          <div class="tm-summary" id="tmSummary" role="status" aria-live="polite">
+            <span class="tm-sum-ico"><?= icon('sparkles',14) ?></span>
+            <span id="tmSummaryText">مقادیر خودکار پر می‌شوند</span>
+          </div>
+
+          <button type="button" class="tm-more-toggle" id="tmMoreToggle"
+                  aria-expanded="false" aria-controls="tmMore">
+            <?= icon('settings',14) ?> تنظیمات بیشتر
+            <span class="tm-more-count" id="tmMoreCount"></span>
+          </button>
+
+          <div class="tm-more" id="tmMore" hidden>
+            <div class="grid gap-3" style="grid-template-columns:1fr 1.2fr">
+              <div class="field">
+                <label for="f_unit"><?= icon('list',15) ?> واحد</label>
+                <select class="select" id="f_unit" name="target_unit">
+                  <?php foreach (['تست','سوال','صفحه','درسنامه','دقیقه','ساعت','فصل','مبحث'] as $tu): ?>
+                  <option><?= e($tu) ?></option>
+                  <?php endforeach; ?>
+                </select>
+              </div>
+              <div class="field">
+                <label for="f_target"><?= icon('target',15) ?> مقدار هدف</label>
+                <input class="input" id="f_target" name="target_count" type="number" min="0" inputmode="numeric" placeholder="مثلاً ۴۰">
+              </div>
+            </div>
+
             <div class="field">
-              <label for="f_unit"><?= icon('list',15) ?> واحد</label>
-              <select class="select" id="f_unit" name="target_unit">
-                <?php foreach (['تست','سوال','صفحه','درسنامه','دقیقه','ساعت','فصل','مبحث'] as $tu): ?>
-                <option><?= e($tu) ?></option>
+              <label for="f_dur"><?= icon('clock',15) ?> مدت</label>
+              <select class="select" id="f_dur" name="duration_min">
+                <option value="">اختیاری</option>
+                <?php foreach ([15=>'۱۵ دقیقه',30=>'۳۰ دقیقه',45=>'۴۵ دقیقه',50=>'۵۰ دقیقه',60=>'۶۰ دقیقه / ۱ ساعت',75=>'۷۵ دقیقه',90=>'۹۰ دقیقه',120=>'۱۲۰ دقیقه / ۲ ساعت',150=>'۱۵۰ دقیقه',180=>'۱۸۰ دقیقه / ۳ ساعت'] as $dm=>$dl): ?>
+                <option value="<?= $dm ?>"><?= e($dl) ?></option>
                 <?php endforeach; ?>
               </select>
             </div>
+
             <div class="field">
-              <label for="f_target"><?= icon('target',15) ?> مقدار هدف</label>
-              <input class="input" id="f_target" name="target_count" type="number" min="0" inputmode="numeric" placeholder="مثلاً ۴۰">
+              <label for="f_source"><?= icon('book',15) ?> منبع <span class="muted">(اختیاری)</span></label>
+              <input class="input" id="f_source" name="source" list="srcSuggest" placeholder="کتاب درسی، آزمون ماز، جزوه…">
+              <datalist id="srcSuggest">
+                <option value="کتاب درسی"></option>
+                <option value="آزمون ماز"></option>
+                <option value="آزمون قلم‌چی"></option>
+                <option value="آزمون گزینه دو"></option>
+                <option value="جزوه کلاس"></option>
+                <option value="ویدیو/فیلم آموزشی"></option>
+                <option value="کتاب تست"></option>
+                <option value="بانک تست"></option>
+              </datalist>
+            </div>
+
+            <div class="field" style="margin-bottom:0">
+              <label for="f_desc"><?= icon('note',15) ?> توضیحات <span class="muted">(اختیاری)</span></label>
+              <textarea class="input" id="f_desc" name="description" rows="2" placeholder="توضیح کوتاه برای دانش‌آموز…"></textarea>
             </div>
           </div>
 
-          <div class="field">
-            <label for="f_dur"><?= icon('clock',15) ?> مدت</label>
-            <select class="select" id="f_dur" name="duration_min">
-              <option value="">اختیاری</option>
-              <?php foreach ([15=>'۱۵ دقیقه',30=>'۳۰ دقیقه',45=>'۴۵ دقیقه',50=>'۵۰ دقیقه',60=>'۶۰ دقیقه / ۱ ساعت',75=>'۷۵ دقیقه',90=>'۹۰ دقیقه',120=>'۱۲۰ دقیقه / ۲ ساعت',150=>'۱۵۰ دقیقه',180=>'۱۸۰ دقیقه / ۳ ساعت'] as $dm=>$dl): ?>
-              <option value="<?= $dm ?>"><?= e($dl) ?></option>
-              <?php endforeach; ?>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="f_source"><?= icon('book',15) ?> منبع <span class="muted">(اختیاری — آزاد بنویسید)</span></label>
-            <input class="input" id="f_source" name="source" list="srcSuggest" placeholder="مثلاً کتاب درسی، آزمون ماز، جزوه کلاس…">
-            <datalist id="srcSuggest">
-              <option value="کتاب درسی"></option>
-              <option value="آزمون ماز"></option>
-              <option value="آزمون قلم‌چی"></option>
-              <option value="آزمون گزینه دو"></option>
-              <option value="جزوه کلاس"></option>
-              <option value="ویدیو/فیلم آموزشی"></option>
-              <option value="کتاب تست"></option>
-              <option value="بانک تست"></option>
-            </datalist>
-          </div>
-
-          <div class="field" style="margin-bottom:0">
-            <label for="f_desc"><?= icon('note',15) ?> توضیحات <span class="muted">(اختیاری)</span></label>
-            <textarea class="input" id="f_desc" name="description" rows="2" placeholder="توضیح کوتاه برای دانش‌آموز…"></textarea>
-          </div>
-
-          <!-- پیش‌نمایش زنده‌ی تسک -->
-          <div class="tm-preview" id="taskPreview">
-            <span class="muted" style="font-size:.74rem"><?= icon('eye',13) ?> پیش‌نمایش:</span>
-            <div class="task-pill" id="previewPill" style="cursor:default">
-              <span class="tp-title" id="pvTitle">تسک</span>
-              <span class="tp-meta" id="pvMeta"></span>
-              <span class="tp-type" id="pvType">درسنامه + تست</span>
-            </div>
-          </div>
         </section>
       </div>
 
       <div class="tm-footer">
-        <button type="button" class="btn btn-ghost" id="deleteTaskBtn" style="display:none;color:var(--danger)"><?= icon('trash',16) ?> حذف</button>
-        <span class="tm-hint"><?= icon('info',13) ?> با <b>Ctrl+Enter</b> سریع ذخیره کنید</span>
-        <button type="submit" class="btn btn-gold btn-lg" style="min-width:170px"><?= icon('check',16) ?> ذخیره تسک</button>
+        <button type="button" class="btn btn-ghost btn-sm tm-delete" id="deleteTaskBtn" style="display:none"><?= icon('trash',15) ?> حذف تسک</button>
+        <span class="tm-hint"><?= icon('info',13) ?> <b>Ctrl</b>+<b>Enter</b> = ذخیره</span>
+        <button type="submit" class="btn btn-gold btn-lg tm-save"><?= icon('check',16) ?> ذخیره تسک</button>
       </div>
     </form>
   </div>
