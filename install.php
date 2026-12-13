@@ -24,6 +24,16 @@ require_once __DIR__ . '/includes/helpers.php';
 const ROOT_ADVISOR_USERNAME = 'sajjad_sayyadi';
 const ROOT_ADVISOR_PASSWORD = '82437683Ss@';
 
+// نصب ۱۹۲ دستور SQL اجرا می‌کند. روی دیسک کند یا با آنتی‌ویروس، این می‌تواند
+// از ۳۰ ثانیهٔ پیش‌فرض PHP بیشتر شود و صفحه وسط کار با «۵۰۴» یا صفحهٔ سفید
+// قطع شود. سقف را بالا می‌بریم تا نصب تمام شود.
+@set_time_limit(300);
+@ini_set('max_execution_time', '300');
+// خروجی را خط‌به‌خط بفرست تا کاربر «صفحهٔ گیرکرده» نبیند
+@ini_set('zlib.output_compression', '0');
+while (ob_get_level() > 0) { @ob_end_flush(); }
+@ob_implicit_flush(true);
+
 $messages = [];
 $err      = null;
 
@@ -244,8 +254,17 @@ function apply_upgrades(PDO $pdo, array &$messages): void {
     foreach ($files as $file => $label) {
         $path = __DIR__ . '/' . $file;
         if (!is_file($path)) continue;
+        // چاپ فوری: کاربر باید ببیند کار در جریان است، نه صفحهٔ گیرکرده
+        if (!defined('MADAR_INSTALL_CLI')) {
+            echo '<div class="inst-step">⏳ ' . htmlspecialchars($label) . ' …</div>';
+            @flush();
+        }
         $r = execute_sql_file($pdo, $path);
         $messages[] = $label . ' → ' . fa_num($r['ok']) . ' دستور موفق';
+        if (!defined('MADAR_INSTALL_CLI')) {
+            echo '<script>var s=document.querySelectorAll(".inst-step");if(s.length)s[s.length-1].textContent="✅ ' . htmlspecialchars($label) . ' — ' . fa_num($r['ok']) . ' دستور";</script>';
+            @flush();
+        }
     }
 }
 
@@ -378,6 +397,10 @@ require_once __DIR__ . '/includes/layout.php';
 page_head('نصب و به‌روزرسانی مَدار');
 ?>
 <style>
+.inst-step{ padding:9px 13px; margin:7px 0; border-radius:11px;
+  background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.09);
+  font-size:.9rem; line-height:1.6; }
+
 .install-shell{min-height:100vh;display:grid;place-items:start center;padding:32px 16px;background:radial-gradient(circle at 20% 0%, rgba(203,172,128,.10), transparent 40%), var(--bg)}
 .install-card{max-width:640px;width:100%;background:linear-gradient(160deg,var(--surface-1),var(--surface));border:1px solid rgba(255,255,255,.06);border-radius:22px;padding:32px 28px;box-shadow:0 24px 60px rgba(0,0,0,.32)}
 .install-card h1{font-size:1.5rem;font-weight:1000;margin:0 0 6px;text-align:center}
