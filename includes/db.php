@@ -28,32 +28,14 @@ function db(): PDO
             PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci, time_zone = '+03:30'",
         ]);
     } catch (PDOException $e) {
-        $msg = $e->getMessage();
-        // راهنمای عملی برای رایج‌ترین دو خطا
-        $hint = '';
-        if (str_contains($msg, '1049') || str_contains($msg, 'Unknown database')) {
-            $hint = "\n\nدیتابیس «" . DB_NAME . "» ساخته نشده است."
-                  . "\n→ یک‌بار این آدرس را در مرورگر باز کن و دکمهٔ نصب را بزن:"
-                  . "\n   " . rtrim((string)BASE_URL, '/') . "/install.php"
-                  . "\n(بعد از نصب موفق، install.php را پاک کن)";
-        } elseif (str_contains($msg, '2002') || str_contains($msg, 'Connection refused')) {
-            $listening = db_listening_mysql_ports();
-            $hint = "\n\nMySQL در حال اجرا نیست یا روی پورت دیگری است."
-                  . "\n→ در XAMPP Control Panel روی MySQL بزن Start"
-                  . ($listening
-                        ? "\n→ MySQL روی این پورت(ها) فعال است: " . implode(', ', $listening)
-                          . "\n   فایل config/local.php را باز کن و DB_PORT را روی همین بگذار."
-                        : "\n→ اگر Start می‌زنی و بلافاصله خاموش می‌شود، فایل mysql_error.log را ببین:"
-                          . "\n   C:\\xampp\\mysql\\data\\mysql_error.log");
-        } elseif (str_contains($msg, '1045') || str_contains($msg, 'Access denied')) {
-            $hint = "\n\nنام کاربری یا رمز دیتابیس نادرست است."
-                  . "\n→ فایل config/local.php را باز کن و DB_USER / DB_PASS را درست کن"
-                  . "\n   (مقادیر فعلی: " . DB_USER . "@" . DB_HOST . ":" . (defined('DB_PORT') ? DB_PORT : 3306) . ")";
+        require_once __DIR__ . '/db_errors.php';
+        $h = madar_db_error_help($e);
+
+        // در حالت توسعه، صفحهٔ کامل توضیح؛ در production فقط پیام کوتاه.
+        if (defined('APP_ENV') && APP_ENV === 'development') {
+            madar_render_db_error_page($h);
         }
-        if (APP_ENV === 'development') {
-            die('DB Error: ' . $msg . $hint);
-        }
-        http_response_code(500);
+        http_response_code(503);
         die('خطا در اتصال به پایگاه داده. لطفاً کمی بعد دوباره تلاش کنید.');
     }
     return $pdo;

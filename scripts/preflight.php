@@ -14,6 +14,7 @@ $cli = (PHP_SAPI === 'cli');
 if (!$cli) { header('Content-Type: text/html; charset=utf-8'); }
 
 require_once __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/../includes/db_errors.php';
 
 $rows = [];
 $fails = 0;

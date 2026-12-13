@@ -36,6 +36,7 @@ while (ob_get_level() > 0) { @ob_end_flush(); }
 
 $messages = [];
 $err      = null;
+$dbError  = null;   // ساختارِ ترجمه‌شدهٔ خطای دیتابیس (اگر رخ دهد)
 
 // ---------------------------------------------------------------------------
 // توابع کمکی
@@ -353,6 +354,7 @@ if ($run) {
         // ۱.۵) نشانهٔ مهاجرت را پاک کن تا بررسی‌های ساختار یک بار دیگر اجرا شوند.
         // بدون این، نصب مجدد ستون تازه نمی‌سازد چون فکر می‌کند قبلاً انجام شده.
         require_once __DIR__ . '/includes/migrations.php';
+require_once __DIR__ . '/includes/db_errors.php';
         madar_migrations_reset();
 
         // ۲) همگام‌سازی ساختار جداول و ستون‌ها
@@ -380,7 +382,10 @@ if ($run) {
         $messages[] = '👤 ورود مشاور →  نام‌کاربری: <b>' . ROOT_ADVISOR_USERNAME . '</b>  ·  گذرواژه: <b>' . ROOT_ADVISOR_PASSWORD . '</b>';
 
     } catch (Throwable $e) {
-        $err = $e->getMessage();
+        // متن خام PDO برای برنامه‌نویس است، نه برای کاربر.
+        // ترجمه‌اش می‌کنیم به «یعنی چه / چه کار کنم / کجا را نگاه کنم».
+        $err     = $e->getMessage();
+        $dbError = madar_db_error_help($e);
     }
 }
 
@@ -419,7 +424,30 @@ page_head('نصب و به‌روزرسانی مَدار');
     <h1>نصب و ارتقای <span class="gradient-text"><?= e(APP_NAME) ?></span></h1>
     <p class="lead">ساخت دیتابیس، جداول، درس‌ها، فصل‌ها، دستاوردها و حساب مشاور اصلی. <b>همه‌ی مراحل idempotent هستند</b> — اجرای چندباره هیچ داده‌ای را تکرار نمی‌کند.</p>
 
-    <?php if ($err): ?>
+    <?php if (!empty($dbError)): ?>
+      <div class="alert alert-error" style="margin-bottom:18px;flex-direction:column;align-items:stretch;gap:10px">
+        <div style="display:flex;align-items:center;gap:9px;font-weight:900">
+          <?= icon('alert-circle',18) ?><span><?= e($dbError['title']) ?></span>
+        </div>
+        <div style="font-size:.9rem;line-height:1.85;opacity:.92"><?= e($dbError['meaning']) ?></div>
+        <?php if ($dbError['steps']): ?>
+        <ol style="margin:4px 0 0;padding-inline-start:20px;font-size:.9rem;line-height:2">
+          <?php foreach ($dbError['steps'] as $step): ?><li><?= e($step) ?></li><?php endforeach; ?>
+        </ol>
+        <?php endif; ?>
+        <?php if ($dbError['links']): ?>
+        <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:4px">
+          <?php foreach ($dbError['links'] as $l): ?>
+            <a class="btn btn-ghost btn-sm" href="<?= e($l['url']) ?>"><?= icon('arrow-left',14) ?> <?= e($l['label']) ?></a>
+          <?php endforeach; ?>
+        </div>
+        <?php endif; ?>
+        <details style="margin-top:2px">
+          <summary style="cursor:pointer;font-size:.78rem;opacity:.65">متن اصلی خطا (برای جست‌وجو)</summary>
+          <code style="display:block;margin-top:6px;font-size:.76rem;opacity:.75;direction:ltr;text-align:left;overflow-wrap:anywhere"><?= e($dbError['raw']) ?></code>
+        </details>
+      </div>
+    <?php elseif ($err): ?>
       <div class="alert alert-error" style="margin-bottom:16px"><?= icon('alert-circle',18) ?><span><?= e($err) ?></span></div>
     <?php endif; ?>
 
