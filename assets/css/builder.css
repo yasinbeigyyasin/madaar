@@ -1909,3 +1909,135 @@ body.copy-mode .cell { cursor:copy; }
 #taskModal .tm-col:nth-child(2) .field:nth-child(1) > label::before{content:'';display:none;}
 #taskModal .chapter-step-field .chap-picker-wrap[hidden] + .no-chapter-hint{display:block}
 #taskModal .chapter-step-field .chap-picker-wrap:not([hidden]) + .no-chapter-hint{display:none}
+
+/* ============================================================================
+   موبایل — نوار واحد (جای اسکرول افقی جدول ۷×۸)
+   فقط زیر ۸۶۰px فعال است؛ دسکتاپ دست‌نخورده می‌ماند.
+   ============================================================================ */
+.pm-strip { display:none; }
+
+@media (max-width:860px){
+  /* --- نوار چسبان --- */
+  .pm-strip{
+    display:block; position:sticky; top:0; z-index:20;
+    background:linear-gradient(180deg, rgba(18,28,23,.99), rgba(14,23,19,.96));
+    backdrop-filter:blur(14px);
+    border:1px solid var(--border-soft); border-radius:var(--r-lg);
+    padding:9px 9px 7px; margin-bottom:12px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  .pm-row{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+  .pm-row::-webkit-scrollbar{ display:none; }
+  .pm-row + .pm-row{ margin-top:7px; padding-top:7px; border-top:1px solid var(--border-soft); }
+
+  .pm-chip{
+    flex:0 0 auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+    min-height:44px; /* هدف لمسی حداقل ۴۴px */
+    padding:6px 13px; border-radius:12px; cursor:pointer;
+    background:var(--surface-2); border:1px solid var(--border-soft);
+    color:var(--text-2); font-family:inherit; font-size:.82rem; font-weight:800;
+    transition:background .15s, color .15s, border-color .15s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .pm-chip .pm-lab{ line-height:1.2; }
+  .pm-chip .pm-sub{ font-size:.64rem; font-weight:600; color:var(--text-faint); }
+  .pm-chip.active{
+    background:var(--gold); border-color:var(--gold); color:#141a15;
+  }
+  .pm-chip.active .pm-sub{ color:rgba(20,26,21,.7); }
+  .pm-chip.pm-unit{ min-width:56px; }
+  /* نقطه برای واحدهایی که تسک دارند */
+  .pm-chip.has-tasks::after{
+    content:''; width:5px; height:5px; border-radius:50%; background:var(--sage); margin-top:2px;
+  }
+  .pm-chip.active.has-tasks::after{ background:#141a15; }
+
+  /* --- جدول: یک ستون، بدون اسکرول افقی --- */
+  body.pm-mobile .plan-wrap{ overflow:visible; border:0; background:none; box-shadow:none; border-radius:0; }
+  body.pm-mobile .plan-grid{ min-width:0; width:100%; border-spacing:0; }
+  body.pm-mobile .plan-grid thead{ display:none; }
+  body.pm-mobile .plan-grid tbody tr{ display:table-row; }
+  body.pm-mobile .plan-grid .day-cell{
+    position:static; box-shadow:none; background:transparent; border:none;
+    padding:0 0 8px; text-align:right; font-size:.9rem;
+  }
+  body.pm-mobile .plan-grid .day-cell .btn,
+  body.pm-mobile .plan-grid .day-cell .btn-icon{ display:none; } /* پاک‌کردن روز در نوار ابزار است */
+  body.pm-mobile .plan-grid .cell{
+    display:block; width:100%; min-height:120px; border:1px solid var(--border-soft);
+    border-radius:var(--r-lg); padding:12px; background:rgba(255,255,255,.02);
+  }
+  body.pm-mobile .plan-grid .cell::after{
+    content:'برای افزودن تسک بزن'; display:block; text-align:center;
+    color:var(--text-faint); font-size:.78rem; padding:10px 0 2px;
+  }
+  body.pm-mobile .plan-grid .cell:has(.task-pill)::after{ content:none; }
+  body.pm-mobile .cell-add{ display:none; }
+
+  /* --- پیل تسک: بزرگ‌تر و قابل لمس --- */
+  body.pm-mobile .task-pill{ padding:11px 12px; font-size:.88rem; border-radius:12px; }
+  body.pm-mobile .task-pill .tp-title{ font-size:.9rem; }
+  body.pm-mobile .task-pill .tp-meta{ font-size:.78rem; }
+  body.pm-mobile .task-pill .tp-actions{ opacity:1; transform:none; pointer-events:auto; }
+  body.pm-mobile .task-pill .tp-copy,
+  body.pm-mobile .task-pill .tp-del{ width:30px; height:30px; top:auto; bottom:6px; }
+  body.pm-mobile .task-pill .tp-del{ left:6px; }
+  body.pm-mobile .task-pill .tp-copy{ left:42px; }
+
+  /* --- نوار ابزار بالا: دکمه‌های بزرگ‌تر، پیل انتشار تمام‌عرض --- */
+  .builder-top{ gap:10px; }
+  .builder-toolbar{ width:100%; }
+  .week-nav{ width:100%; justify-content:space-between; }
+  .week-nav .btn{ min-width:44px; min-height:44px; }
+  .builder-top .btn,
+  .copy-plan-panel .btn,
+  .builder-toolbar .btn{ min-height:44px; }
+  #publishBtn{ width:100%; margin-right:0 !important; }
+  .copy-plan-panel{ flex-direction:column; align-items:stretch; gap:10px; }
+  .copy-plan-actions{ width:100%; }
+  .copy-plan-actions .select{ width:100%; }
+
+  /* --- خلاصه: دو ستون --- */
+  .plan-summary{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .plan-summary .ps-item{ min-width:0; }
+}
+
+/* خیلی کوچک */
+@media (max-width:430px){
+  .pm-chip{ padding:6px 10px; font-size:.78rem; }
+  .builder-toolbar .save-status{ font-size:.72rem; }
+}
+
+/* ============================================================================
+   دسکتاپ — راهنمای کلیدها + بازخورد بصری
+   ============================================================================ */
+.pb-hints{
+  display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+  padding:9px 14px; margin-bottom:10px; border-radius:var(--r-md);
+  background:rgba(203,172,128,.06); border:1px solid rgba(203,172,128,.16);
+  font-size:.76rem; color:var(--text-3);
+}
+.pb-hints.collapsed{ display:none; }
+.pb-hint{ display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
+.pb-hints kbd{
+  display:inline-block; padding:2px 6px; border-radius:5px; font-family:inherit; font-size:.72rem; font-weight:800;
+  background:var(--surface-3); border:1px solid var(--border-soft); border-bottom-width:2px; color:var(--text-2);
+}
+.pb-hints-close{
+  margin-inline-start:auto; background:none; border:none; color:var(--text-faint);
+  font-size:1.1rem; line-height:1; cursor:pointer; padding:0 4px; min-width:32px; min-height:32px;
+}
+.pb-hints-close:hover{ color:var(--text-1); }
+
+/* خانه‌ای که همین حالا تسک گرفت */
+@keyframes pb-pop{ 0%{ box-shadow:0 0 0 0 rgba(203,172,128,.55); } 100%{ box-shadow:0 0 0 14px rgba(203,172,128,0); } }
+.cell.just-added{ animation:pb-pop .8s ease-out; }
+
+/* روی موبایل راهنمای کلیدها معنی ندارد */
+@media (max-width:860px){ .pb-hints{ display:none !important; } }
+
+/* هدر واحد: نشان بده دوبار کلیک کار می‌کند (فقط دسکتاپ) */
+@media (min-width:861px){
+  .plan-grid thead th:has(.unit-head){ cursor:copy; }
+  .plan-grid thead th:has(.unit-head):hover .unit-name{ color:var(--gold); }
+}

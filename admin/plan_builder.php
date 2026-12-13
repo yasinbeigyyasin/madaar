@@ -135,7 +135,7 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
     <tbody>
       <?php foreach (DAY_NAMES as $di=>$dn): ?>
       <tr>
-        <td class="day-cell">
+        <td class="day-cell" data-day="<?= $di ?>">
           <?= e($dn) ?>
           <span class="dnum"><?= jalali_date(date('Y-m-d', strtotime($weekStart." +$di day"))) ?></span>
           <button class="btn-icon btn btn-ghost btn-sm" style="margin-top:6px;width:26px;height:26px" data-clear-day="<?= $di ?>" data-tip="پاک‌کردن روز"><?= icon('trash',13) ?></button>
@@ -376,13 +376,15 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
   window.NOTIF_READ_URL = '<?= url('api/notifications.php?read=1') ?>';
   window.TASK_TYPES = <?= json_encode(array_map(fn($k)=>['label'=>TASK_TYPES[$k]['label']], array_combine(array_keys(TASK_TYPES),array_keys(TASK_TYPES))), JSON_UNESCAPED_UNICODE) ?>;
   window.PLANNER_CFG = <?= json_encode($plannerCfg, JSON_UNESCAPED_UNICODE) ?>;
+  window.DAY_NAMES = <?= json_encode(array_values(DAY_NAMES), JSON_UNESCAPED_UNICODE) ?>;
+  window.UNIT_NAMES = <?= json_encode(array_values(UNIT_NAMES), JSON_UNESCAPED_UNICODE) ?>;
   window.SUBJECTS = <?= json_encode(array_map(fn($s)=>[
       'id'=>(int)$s['id'],'name'=>$s['name'],'color'=>$s['color'] ?? '#6b8872',
       'testDefault'=>subject_test_default($s['name'])
   ], $subjects), JSON_UNESCAPED_UNICODE) ?>;
 </script>
 <?php
-panel_end(['builder.js']);
+panel_end(['builder.js', 'builder_mobile.js', 'builder_ux.js']);
 
 /* ---- normalize current plan capacity for advisor builder ---- */
 function normalize_builder_plan_capacity(int $planId): void {

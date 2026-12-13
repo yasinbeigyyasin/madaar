@@ -789,6 +789,10 @@
     }catch(e){ toast(e.error||'خطا در کپی برنامه','error'); }
   });
 
+  // در دسترس گذاشتن برای اسکریپت‌های کمکی (builder_ux / builder_mobile)
+  window.builderPillHTML = pillHTML;
+  window.builderRecalc = recalc;
+
   function recalc(){
     const all = grid.querySelectorAll('.task-pill');
     const normalFilled = grid.querySelectorAll('.cell:not(.special) .task-pill').length;

@@ -33,3 +33,7 @@ _icons_admin.png
 _iconsheet.html
 _card.png
 _modal.png
+
+# بستهٔ خروجی XAMPP (تولیدشده، در گیت نیست)
+madar-xampp.zip
+*.tar.gz

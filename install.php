@@ -31,7 +31,8 @@ $err      = null;
 // توابع کمکی
 // ---------------------------------------------------------------------------
 function pdo_root(): PDO {
-    return new PDO(sprintf('mysql:host=%s;charset=%s', DB_HOST, DB_CHARSET),
+    $port = defined('DB_PORT') ? (int)DB_PORT : 3306;
+    return new PDO(sprintf('mysql:host=%s;port=%d;charset=%s', DB_HOST, $port, DB_CHARSET),
         DB_USER, DB_PASS, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 }
 
@@ -287,13 +288,21 @@ $run = ($_SERVER['REQUEST_METHOD'] === 'POST')
 if ($run) {
     try {
         // ۱) ساخت/بررسی دیتابیس
-        $root = pdo_root();
-        $root->exec('CREATE DATABASE IF NOT EXISTS `' . DB_NAME . '`
-                      CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
+        // روی MySQLهای مدیریت‌شده (Aiven/TiDB/Render) دیتابیس از قبل ساخته شده
+        // و کاربر معمولاً مجوز CREATE DATABASE ندارد — در این صورت فقط
+        // اتصال به همان دیتابیس بررسی می‌شود و نصب ادامه پیدا می‌کند.
+        try {
+            $root = pdo_root();
+            $root->exec('CREATE DATABASE IF NOT EXISTS `' . DB_NAME . '`
+                          CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
+        } catch (Throwable $e) {
+            // اگر دیتابیس از قبل هست و کاربر به آن دسترسی دارد، مشکلی نیست.
+        }
         $messages[] = 'پایگاه داده: ' . DB_NAME . ' بررسی شد.';
 
+        $port = defined('DB_PORT') ? (int)DB_PORT : 3306;
         $pdo = new PDO(
-            sprintf('mysql:host=%s;dbname=%s;charset=%s', DB_HOST, DB_NAME, DB_CHARSET),
+            sprintf('mysql:host=%s;port=%d;dbname=%s;charset=%s', DB_HOST, $port, DB_NAME, DB_CHARSET),
             DB_USER, DB_PASS,
             [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
         );
