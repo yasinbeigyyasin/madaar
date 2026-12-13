@@ -309,3 +309,124 @@
   .dash-section{ margin:20px 0 10px; }
   .stat-cards{ grid-template-columns:repeat(2,1fr); }
 }
+
+/* ============================================================================
+   پوستهٔ پنل — ناوبری و اسکلت
+   ----------------------------------------------------------------------------
+   • Von Restorff: فقط آیتم فعالِ ناوبری رنگ می‌گیرد؛ بقیه ساکت می‌مانند تا
+     چشم جای فعلی را فوراً پیدا کند.
+   • قانون نزدیکی: آیتم‌های یک گروه به هم چسبیده، گروه‌ها از هم جدا.
+   • WCAG 2.5.5: هر هدف لمسی ≥۴۴px، با فاصلهٔ ≥۸px تا خطای لمس کم شود.
+   • نوار پایین موبایل: safe-area آیفون رعایت شود تا زیر نوار خانه نرود.
+   ============================================================================ */
+
+/* --- آیتم ناوبری: ارتفاع ثابت، حلقهٔ فعال واضح، بدون رقابت رنگی --- */
+.side-link{
+  min-height:44px; border-radius:var(--r-sm);
+  gap:var(--sp-3);
+  font-size:var(--fs-sm);
+  transition:background .15s, color .15s;
+}
+.side-link svg{ width:20px; height:20px; opacity:.72; transition:opacity .15s; }
+.side-link:hover svg, .side-link.active svg{ opacity:1; }
+.side-link.active{
+  background:var(--sage-glass);
+  color:var(--sage-light);
+  font-weight:var(--fw-medium);
+}
+/* نشانگر فعال سمت راست (RTL) — تنها نشانهٔ رنگیِ ثابت در ستون */
+.side-link.active::before{
+  height:24px; width:3px; border-radius:0 3px 3px 0;
+  right:-14px;
+}
+.side-nav .label{
+  font-size:var(--fs-2xs); letter-spacing:.06em;
+  color:var(--text-3); font-weight:var(--fw-medium);
+  margin-top:var(--sp-4);
+}
+
+/* --- توپ‌بار: عنوان کوتاه، اکشن‌ها در یک خط، بدون سرریز --- */
+.topbar{ gap:var(--sp-3); }
+.topbar .tb-title h1{ font-size:var(--fs-md); font-weight:var(--fw-strong); }
+.topbar .tb-title p{ font-size:var(--fs-xs); color:var(--text-3); }
+
+/* --- نوار پایین موبایل: safe-area + هدف ۴۴px --- */
+@media (max-width:860px){
+  .bottom-nav{
+    bottom:calc(10px + env(safe-area-inset-bottom, 0px));
+    border-radius:var(--r-md);
+    padding:6px 8px;
+  }
+  .bn-item{
+    min-height:46px; border-radius:var(--r-sm);
+    transition:background .15s, color .15s;
+  }
+  .bn-item.active{ background:var(--sage-glass); }
+  .bn-item .bn-lbl{ font-size:var(--fs-2xs); }
+  /* فاصلهٔ پایین محتوا تا نوار شناور، شامل safe-area */
+  .content{ padding-bottom:calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+
+/* --- اسکلت صفحه هنگام بارگذاری (کاهش پرش) --- */
+.content-loading .panel{ min-height:120px; }
+
+/* ============================================================================
+   لینک پرش به محتوا (WCAG 2.4.1 — Bypass Blocks)
+   ----------------------------------------------------------------------------
+   کاربر کیبورد مجبور نبود ۱۵ آیتم منو را Tab بزند تا به محتوا برسد.
+   تا وقتی فوکوس نگیرد دیده نمی‌شود (تا چیدمان را شلوغ نکند).
+   ============================================================================ */
+.skip-link{
+  position:absolute; top:-56px; right:16px; z-index:1000;
+  background:var(--gold); color:#141a12;
+  padding:12px 20px; border-radius:0 0 var(--r-sm) var(--r-sm);
+  font-weight:var(--fw-strong); font-size:var(--fs-sm);
+  transition:top .18s var(--ease);
+}
+.skip-link:focus{ top:0; outline:none; box-shadow:var(--sh-md); }
+#main-content:focus{ outline:none; }   /* حلقه دور کل محتوا زشت است؛ فوکوس واقعی منتقل شده */
+
+/* ============================================================================
+   جدول‌ها
+   ----------------------------------------------------------------------------
+   جدول در موبایل بدترین جزء تجربه است: یا اسکرول افقی با ستون‌های بریده،
+   یا متن ریز. راه‌حل: حفظ اسکرول افقی ولی با نشانهٔ دیداری + سرستون چسبان،
+   تا کاربر بفهمد ستون بیشتری هست.
+   ============================================================================ */
+.tbl{ width:100%; border-collapse:collapse; font-size:var(--fs-sm); }
+.tbl th{
+  text-align:right; padding:var(--sp-3);
+  font-size:var(--fs-2xs); font-weight:var(--fw-medium);
+  color:var(--text-3); letter-spacing:.02em;
+  border-bottom:1px solid var(--border);
+  white-space:nowrap;
+}
+.tbl td{
+  padding:var(--sp-3); border-bottom:1px solid var(--border-soft);
+  vertical-align:middle; line-height:var(--lh-snug);
+}
+.tbl tbody tr{ transition:background .14s; }
+.tbl tbody tr:hover{ background:rgba(255,255,255,.022); }
+.tbl tr:last-child td{ border-bottom:none; }
+
+/* روی موبایل: پدینگ کمتر، ولی سرستون چسبان بماند */
+@media (max-width:760px){
+  .tbl th, .tbl td{ padding:var(--sp-2) var(--sp-3); }
+  .tbl-wrap{
+    overflow-x:auto; -webkit-overflow-scrolling:touch;
+    /* سایهٔ سمت چپ نشان می‌دهد ستون بیشتری هست */
+    background:
+      linear-gradient(to left, var(--card) 30%, transparent) left center / 28px 100% no-repeat,
+      linear-gradient(to left, transparent, rgba(0,0,0,.28)) left center / 14px 100% no-repeat;
+    background-attachment:local, scroll;
+  }
+  .tbl{ min-width:520px; }
+}
+
+/* ============================================================================
+   اسکلت و حالت‌های عمومی
+   ============================================================================ */
+.panel-head h3{ font-size:var(--fs-md); font-weight:var(--fw-medium); }
+.panel-head h3 svg{ opacity:.8; }
+.badge{ font-size:var(--fs-2xs); font-weight:var(--fw-medium); }
+.muted{ color:var(--text-3); }
