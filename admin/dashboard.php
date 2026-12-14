@@ -160,6 +160,8 @@ $hasAlerts = $todayMeetings || $liveNow || $todayScheduled;
   <!-- chart -->
   <div class="panel reveal" data-d="1">
     <div class="panel-head"><h3><?= icon('bar',20) ?> فعالیت هفتگی (همه دانش‌آموزان)</h3></div>
+    <?php $hasWeekData = (bool)array_filter($chartData, fn($c) => $c['total'] > 0); ?>
+    <?php if ($hasWeekData): ?>
     <div class="barchart">
       <?php foreach (DAY_NAMES as $i=>$dn): $c=$chartData[$i]; $h=round($c['total']/$maxBar*100); $dh=$c['total']?round($c['done']/$maxBar*100):0; ?>
       <div class="bcol">
@@ -170,6 +172,9 @@ $hasAlerts = $todayMeetings || $liveNow || $todayScheduled;
       </div>
       <?php endforeach; ?>
     </div>
+    <?php else: ?>
+    <div class="barchart-empty"><?= icon('bar',18) ?> هنوز فعالیتی ثبت نشده — با انجام اولین تسک، نمودار هفته این‌جا رسم می‌شود.</div>
+    <?php endif; ?>
   </div>
 
   <!-- pending approvals -->

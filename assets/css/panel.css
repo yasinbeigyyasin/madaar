@@ -106,6 +106,10 @@
 .barchart .bar { width:100%; max-width:34px; border-radius:8px 8px 4px 4px; background: var(--grad-sage); transition: height 1s var(--ease); min-height:4px; }
 .barchart .bar.gold { background: var(--grad-gold); }
 .barchart .blbl { font-size:.72rem; color:var(--text-3); }
+/* حالت خالی نمودار: به‌جای فضای ۱۴۰ پیکسلی خالی، پیام کوتاهٔ وسط‌چین
+   با همان ارتفاع تا ارتفاع پنل با ورود داده‌ها جابه‌جا نشود */
+.barchart-empty { min-height:140px; display:flex; align-items:center; justify-content:center; gap:9px;
+  color:var(--text-3); font-size:.82rem; text-align:center; line-height:1.9; padding:0 12px; }
 
 /* line chart svg */
 .linechart svg { width:100%; height:auto; }
