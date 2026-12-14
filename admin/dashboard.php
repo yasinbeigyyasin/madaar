@@ -80,6 +80,22 @@ try {
 } catch (Throwable $e) {
     error_log($e->getMessage());
 }
+
+// بنر کلاس‌های آنلاین (LIVE / زمان‌بندی‌شدهٔ امروز) — به ویژگی «جلسات آنلاین»
+// وابسته است که بازنشسته شده. اگر ONLINE_SESSIONS_RETIRED دوباره false شود،
+// همان رفتار قبلی برمی‌گردد؛ تا آن موقع آرایه‌ها خالی‌اند و هیچ هشداری نمایش
+// داده نمی‌شود. هر دو متغیر این‌جا مقداردهی می‌شوند تا undefined نمانند.
+require_once __DIR__ . '/../includes/online_sessions.php';
+try {
+    if (ONLINE_SESSIONS_RETIRED) throw new RuntimeException('online sessions retired');
+    online_sessions_schema_ready();
+    $liveClasses = online_sessions_for_advisor((int)$u['id']);
+    $liveNow = array_filter($liveClasses, fn($s) => ($s['status'] ?? '') === 'live');
+    $todayScheduled = array_filter($liveClasses, fn($s) => ($s['status'] ?? '') === 'scheduled' && !empty($s['scheduled_at']) && substr((string)$s['scheduled_at'], 0, 10) === date('Y-m-d'));
+} catch (Throwable $e) {
+    $liveNow = [];
+    $todayScheduled = [];
+}
 ?>
 
 <?php
