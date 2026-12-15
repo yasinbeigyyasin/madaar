@@ -2127,18 +2127,9 @@ body.copy-mode .cell { cursor:copy; }
     linear-gradient(165deg, var(--surface-2), var(--bg)) !important;
 }
 
-/* دسکتاپ: کارت وسط‌چین، نه تمام‌صفحه */
-@media (min-width:900px){
-  #taskModal{ padding:24px !important; align-items:center !important; justify-content:center !important; }
-  #taskModal .task-modal-full{
-    width:min(720px,94vw) !important;
-    height:auto !important;
-    max-height:min(88dvh,880px) !important;
-    border-radius:24px !important;
-    border:1px solid var(--border) !important;
-    box-shadow:0 30px 80px rgba(0,0,0,.55) !important;
-  }
-}
+/* دسکتاپ: تمام‌صفحه (قبلاً کارت وسط‌چین 720px بود — «نه تمام‌صفحه»؛
+   طبق درخواست کاربر حالا در همه‌ی اندازه‌ها تمام‌صفحه است. قواعد نهاییِ
+   تمام‌صفحه در انتهای همین فایل آمده‌اند تا بر قواعد قبلی غلبه کنند.) */
 
 /* ---------- ۲) هدر ثابت ---------- */
 #taskModal .tm-head{
@@ -2312,4 +2303,36 @@ body.copy-mode .cell { cursor:copy; }
   #taskModal .type-grid{ grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
   #taskModal .tm-more .grid{ grid-template-columns:1fr !important; }
   #taskModal .subj-chips{ max-height:170px !important; }
+}
+
+/* ============================================================================
+   مودال افزودن تسک — دسکتاپ تمام‌صفحه (درخواست کاربر: «تمام صفحه کن»)
+   ----------------------------------------------------------------------------
+   قبلاً در ≥900px کارت وسط‌چینِ 720px بود. حالا در همه‌ی اندازه‌ها
+   تمام‌صفحه (100dvh) است؛ در عرض‌های بزرگ بدنه دوستونه می‌شود تا از فضا
+   استفاده شود و محتوا تا 1560px محدود می‌ماند تا فرم کشیده نشود.
+   ============================================================================ */
+@media (min-width:900px){
+  #taskModal{ padding:0 !important; align-items:stretch !important; justify-content:stretch !important; }
+  #taskModal .task-modal-full{
+    width:100% !important; max-width:none !important;
+    height:100dvh !important; max-height:100dvh !important;
+    border-radius:0 !important; border:none !important; box-shadow:none !important;
+  }
+}
+@media (min-width:1024px){
+  /* بدنه: دوستونه با سقف عرض تا فرم کشیده نشود */
+  #taskModal .tm-grid{
+    flex-direction:row !important;
+    gap:18px !important;
+    max-width:1560px !important;
+    margin-inline:auto !important;
+    width:100% !important;
+    overflow-y:auto !important;
+  }
+  #taskModal .tm-col{ flex:1 1 0 !important; }
+  /* هدر/مقصد/فوتر: خط‌کشی هم‌عرض با ستون محتوا */
+  #taskModal .tm-head, #taskModal .tm-dest, #taskModal .tm-footer{
+    padding-inline: max(20px, calc((100% - 1560px) / 2 + 20px)) !important;
+  }
 }
